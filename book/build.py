@@ -138,5 +138,7 @@ for k,v in dict(NAV=nav,LIST=lst,BODY=body,WREATH=svg.wreath(titles),NPROG=str(l
 open('docs/index.html','w').write(page);print(len(page)//1024,'KB', len(re.sub('<[^>]+>',' ',re.sub(r'(?s)<pre.*?</pre>|<svg.*?</svg>|<script.*?</script>|<style.*?</style>','',page)).split()),'words')
 # Dafny and the file test leave a few things behind; tidy up
 import shutil
-for d in glob.glob('src/*/obj')+glob.glob('src/*/bin'): shutil.rmtree(d,ignore_errors=True)
+for p in glob.glob('src/*/*'):
+    if os.path.isdir(p): shutil.rmtree(p,ignore_errors=True)
+    elif not p.endswith('.dfy'): os.remove(p)
 if os.path.exists('notes-test.txt'): os.remove('notes-test.txt')

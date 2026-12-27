@@ -1,17 +1,8 @@
 __pycache__/
 *.pyc
-# Files that Dafny and the tests leave behind
-bin/
-obj/
-*-py/
-*-go/
-*-java/
-*.dll
-*.exe
-*.jar
-*.runtimeconfig.json
-*.deps.json
-src/**/*.cs
-src/**/*.js
-notes-test.txt
 .DS_Store
+
+# src/ holds Dafny files only. Everything else there is left behind by Dafny.
+src/*/*
+!src/*/*.dfy
+notes-test.txt
