@@ -80,3 +80,7 @@ In a chapter file, a line that starts with `@@` pulls something in:
 ## How it was made
 
 The book was written with Claude, Anthropic's AI model, in conversation with Daniel Illescas, who asked the questions that shaped it. Claude ran each example through the Dafny verifier, and independent review passes checked the text. Mistakes can remain, so issues and corrections are welcome.
+
+## License
+
+[MIT](LICENSE). It covers the book's text, the code examples and the build files.
