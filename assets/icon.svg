@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title desc">
+  <title id="title">Learn Dafny icon</title>
+  <desc id="desc">A laurel wreath of green leaves on a pale green disc, with a check mark in the middle.</desc>
+  <circle cx="64" cy="64" r="62" fill="#bfe5b5"/>
+  <path d="M64 106A42 42 0 0 1 36 33M64 106A42 42 0 0 0 92 33" fill="none" stroke="#1f6a45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(52.4 104.4) rotate(170.0)" fill="#2f8451"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(33.3 92.6) rotate(201.0)" fill="#4d9f5d"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(22.9 72.7) rotate(232.0)" fill="#1f6a45"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(24.3 50.3) rotate(263.0)" fill="#2f8451"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(37.0 31.8) rotate(294.0)" fill="#4d9f5d"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(91.0 31.8) rotate(-114.0)" fill="#1f6a45"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(103.7 50.3) rotate(-83.0)" fill="#2f8451"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(105.1 72.7) rotate(-52.0)" fill="#4d9f5d"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(94.7 92.6) rotate(-21.0)" fill="#1f6a45"/>
+  <path d="M0 0C4.9 -9.9 16.7 -9.9 27 0C16.7 9.9 4.9 9.9 0 0z" transform="translate(75.6 104.4) rotate(10.0)" fill="#2f8451"/>
+  <path d="M48 64l11 12 22-26" fill="none" stroke="#7b2257" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,28 +1,50 @@
+<p align="center"><img src="assets/icon.svg" alt="Learn Dafny icon: a laurel wreath around a check mark" width="96"></p>
+
 # Learn Dafny
 
-An illustrated, book-length introduction to [Dafny](https://dafny.org), the programming language with a built-in proof checker. It assumes that you can already program, and needs no maths beyond school.
+![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Dafny 4.11](https://img.shields.io/badge/Dafny-4.11-2f8451) ![156 examples checked by Dafny](https://img.shields.io/badge/examples-156%20checked%20by%20Dafny-1f6a45)
 
-**Read it here: https://illescasdaniel.github.io/dafny-learning-book/**
+An illustrated, book-length introduction to [Dafny](https://dafny.org), the programming language with a built-in proof checker. It assumes that you can already program and needs no maths beyond school. Its 18 chapters go from a first `ensures` to loop invariants, proofs by induction, functional programming, classes, the standard library and nine larger programs, with diagrams, interactive figures, quizzes and exercises along the way.
 
-The book has 18 chapters: syntax, contracts, loop invariants, termination, arrays, collections, your own types, proofs, functional programming, classes, the standard library, nine larger programs, testing and shipping. It comes with diagrams, small interactive figures, quizzes, and exercises with solutions.
+**Read it online: https://illescasdaniel.github.io/dafny-learning-book/**
 
-Every code example was run through Dafny 4.11. Of the 156 examples in the book, 125 verify and 31 are wrong on purpose, to show what Dafny says about them.
+<p align="center"><a href="https://illescasdaniel.github.io/dafny-learning-book/"><img src="assets/cover.png" alt="The cover of the book: the title Learn Dafny beside a laurel wreath whose 18 leaves are the chapters, around a check mark and the words 0 errors" width="720"></a></p>
 
-## What is where
+## How it works
+
+The book's text and its code are kept apart, and a build script puts them together. Every example is run through Dafny on the way, so the book can't claim that something verifies when it doesn't.
+
+<p align="center"><img src="assets/workflow.svg" alt="The chapter text and the Dafny examples go into the build script, which runs every example through Dafny. If an example does not behave as the book says, the build stops. Otherwise it writes docs/index.html, which GitHub Pages serves." width="820"></p>
 
 | Folder | Contents |
-|---|---|
-| `docs/` | The finished book, one self-contained `index.html`. GitHub Pages serves this folder. |
-| `src/` | All the Dafny examples, one folder per chapter. |
-| `book/chapters/` | The text of each chapter, in Markdown with a few macros. |
-| `book/` | The build script, the page template, the diagrams and the interactive figures. |
+| --- | --- |
+| [`docs/`](docs/) | The finished book, one self-contained `index.html`. GitHub Pages serves this folder. |
+| [`src/`](src/) | All the Dafny examples, one folder per chapter. |
+| [`book/chapters/`](book/chapters/) | The text of each chapter, in Markdown with a few macros. |
+| [`book/`](book/) | The build script, the page template, the diagrams and the interactive figures. |
+| [`assets/`](assets/) | Pictures for this README. |
 
-## The code examples
+## Quick start
 
-Each example sits in the folder of the chapter where it first appears, for example `src/05-loops/sumto.dfy`. The start of a file name tells you what kind of example it is:
+To read the book, open the link above. Nothing needs installing.
+
+To try the examples yourself, [install Dafny](https://dafny.org/latest/Installation) and run:
+
+```sh
+dafny verify src/05-loops/sumto.dfy
+dafny run src/04-functions/bymethod.dfy
+dafny run --standard-libraries src/14-library/std_seq.dfy
+```
+
+Examples that import `Std` need the `--standard-libraries` flag, as in the last line.
+
+<details>
+<summary>What the file names mean</summary>
+
+Each example sits in the folder of the chapter where it first appears. The start of its name says what kind of example it is. The book shows the names without these prefixes.
 
 | Name starts with | Meaning |
-|---|---|
+| --- | --- |
 | `bad_` | Rejected by Dafny **on purpose**. The book shows the error. |
 | `good_` | The fixed version of a `bad_` file. |
 | `q_` | A "Will it verify?" quiz. Some of these are meant to fail. |
@@ -33,54 +55,36 @@ Each example sits in the folder of the chapter where it first appears, for examp
 | `p_` | One of the larger programs (chapter 15). |
 | `t_` | Testing (chapter 16). |
 
-The book shows the names without these prefixes.
+</details>
 
-To try one, [install Dafny](https://dafny.org/latest/Installation) and run:
+## Requirements and limits
 
-```sh
-dafny verify src/05-loops/sumto.dfy
-dafny run src/04-functions/bymethod.dfy
-dafny test src/16-testing/t_unit.dfy
-```
+- **Reading** needs only a browser. The page loads its fonts from Google Fonts and works without them.
+- **Running the examples** needs Dafny. They were checked with Dafny 4.11.0 and no other version.
+- **Rebuilding the book** needs Python 3 with the `markdown` package, and Dafny 4.11 if you change an example.
+- The book is in English only.
+- It was written with an AI model (see below). The code is machine-checked, and the prose is not, so mistakes can remain. Issues and corrections are welcome.
 
-Examples that import `Std` need one more flag:
+## Evaluation
 
-```sh
-dafny run --standard-libraries src/14-library/std_seq.dfy
-```
+On 2026-12-27, a full rebuild ran all 156 examples through Dafny 4.11.0. The 125 that should verify did, and the 31 that are wrong on purpose were rejected. Dafny checks the code against its contracts. It doesn't check that the explanations around the code are right, so two review passes read the whole text as well. Details and limits: [docs/evaluation.md](docs/evaluation.md).
 
-A few files show only part of their code in the book. Lines such as `//@begin main` and `//@end` mark those parts.
+## Tests
 
-## Rebuilding the book
-
-You need Python 3 with the `markdown` package. To check changed examples, you also need Dafny 4.11 on your path.
+The build is the test. It stops with an error if an example that should verify is rejected, or if one that should be rejected verifies.
 
 ```sh
 pip install markdown
-python3 book/build.py           # uses the saved Dafny results for unchanged files
+python3 book/build.py           # uses saved Dafny results for unchanged files
 python3 book/build.py --fresh   # runs every example through Dafny again (several minutes)
 ```
 
-The build writes `docs/index.html`. It stops with an error if an example that should verify is rejected, or if one that should be rejected verifies. That check is what keeps the text and the code in step.
-
-In a chapter file, a line that starts with `@@` pulls something in:
-
-| Macro | Shows |
-|---|---|
-| `@@code name` | the file `name.dfy`, with a "verified" or "rejected" badge |
-| `@@fix bad\|good` | a broken and a fixed version, with Dafny's real error |
-| `@@err name \| text` | a rejected example, its error and a comment |
-| `@@out name`, `@@test name` | the output of `dafny run` or `dafny test` |
-| `@@fn name \| text` | an "As a function" box |
-| `@@quiz name\|yes or no\|explanation` | a "Will it verify?" question |
-| `@@ex title\|task\|solution` | an exercise with a hidden solution |
-| `@@svg name \| caption` | a diagram from `book/svg.py` |
-| `@@widget name` | an interactive figure from `book/widgets.json` |
+There is no continuous integration yet, so this check runs only when somebody runs it. How the chapter files and their macros work: [docs/building.md](docs/building.md).
 
 ## How it was made
 
-The book was written with Claude, Anthropic's AI model, in conversation with Daniel Illescas, who asked the questions that shaped it. Claude ran each example through the Dafny verifier, and independent review passes checked the text. Mistakes can remain, so issues and corrections are welcome.
+The book was written with Claude, Anthropic's AI model, in conversation with Daniel Illescas, whose questions while reading shaped much of it.
 
 ## License
 
-[MIT](LICENSE). It covers the book's text, the code examples and the build files.
+MIT, see [LICENSE](LICENSE). It covers the book's text, the code examples and the build files.
