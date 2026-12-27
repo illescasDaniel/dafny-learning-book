@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+# Files that Dafny and the tests leave behind
+bin/
+obj/
+*-py/
+*-go/
+*-java/
+*.dll
+*.exe
+*.jar
+*.runtimeconfig.json
+*.deps.json
+src/**/*.cs
+src/**/*.js
+notes-test.txt
+.DS_Store

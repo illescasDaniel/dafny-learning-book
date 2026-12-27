@@ -1,0 +1,965 @@
+{
+"runarrays_main": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors\n[30, 20, 10]",
+"rc": 0,
+"src": "//@begin swap\nmethod Swap(a: array<int>, i: nat, j: nat)\n  requires i < a.Length && j < a.Length\n  modifies a\n  ensures a[i] == old(a[j])\n  ensures a[j] == old(a[i])\n  ensures forall k :: 0 <= k < a.Length && k != i && k != j ==> a[k] == old(a[k])\n{\n  a[i], a[j] := a[j], a[i];\n}\n//@end\n\n//@begin main\nmethod Main() {\n  var a := new int[3];         // three slots\n  a[0], a[1], a[2] := 10, 20, 30;\n  // or list the contents\n  var b := new int[] [7, 8];\n\n  Swap(a, 0, 2);\n  assert a[0] == 30 && a[1] == 20 && a[2] == 10;\n  assert b[0] == 7;  // Swap can't touch b\n  print a[..], \"\\n\";\n}\n//@end\n"
+},
+"runbymethod": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors\nFib(90) = 2880067194370816120",
+"rc": 0,
+"src": "function Fib(n: nat): nat {\n  if n < 2 then n else Fib(n - 1) + Fib(n - 2)\n} by method {\n  var a, b := 0, 1;\n  for i := 0 to n\n    invariant a == Fib(i) && b == Fib(i + 1)\n  {\n    a, b := b, a + b;\n  }\n  return a;\n}\n\nmethod Main() {\n  print \"Fib(90) = \", Fib(90), \"\\n\";\n}\n"
+},
+"runcomprehension": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\n[0, 1, 4, 9, 16, 25]\n5 even numbers\n27\n8",
+"rc": 0,
+"src": "method Main() {\n  var squares := seq(6, i => i * i);\n  print squares, \"\\n\";\n\n  var evens := set x | 0 <= x < 10 && x % 2 == 0;\n  print |evens|, \" even numbers\\n\";\n\n  var cubes := map x | 1 <= x <= 3 :: x * x * x;\n  print cubes[3], \"\\n\";\n\n  // \"pick any x such that ...\"\n  assert 8 in evens;            // show that one exists\n  var x :| x in evens && x > 6;\n  assert x == 8;\n  print x, \"\\n\";\n}\n"
+},
+"runfactorial": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors\n2432902008176640000\n473520",
+"rc": 0,
+"src": "function Factorial(n: nat): nat {\n  if n == 0 then 1 else n * Factorial(n - 1)\n}\n\nmethod Main() {\n  print Factorial(20), \"\\n\";\n  var big := Factorial(5_000);   // 5,000 levels deep, no problem\n  print big % 1_000_003, \"\\n\";\n}\n"
+},
+"runfirst_abs": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors\nThe absolute value is 42",
+"rc": 0,
+"src": "method Abs(x: int) returns (y: int)\n  ensures y >= 0\n  ensures y == x || y == -x\n{\n  if x < 0 {\n    return -x;\n  }\n  return x;\n}\n\nmethod Main() {\n  var a := Abs(-42);\n  assert a >= 0;     // checked before the program ever runs\n  print \"The absolute value is \", a, \"\\n\";\n}\n"
+},
+"runfp_arrows": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors\n21\n11\n[25, 20, 10]",
+"rc": 0,
+"src": "function Twice<A>(f: A -> A, x: A): A {\n  f(f(x))\n}\n\nfunction Compose<A, B, C>(g: B -> C, f: A -> B): A -> C {\n  x => g(f(x))\n}\n\nfunction Add(a: int): int -> int {   // curried: one argument at a time\n  b => a + b\n}\n\n// `-->` is a function that may have a precondition.\n// So the caller has to show that every x is acceptable.\nfunction ApplyAll(f: int --> int, xs: seq<int>): seq<int>\n  requires forall x :: x in xs ==> f.requires(x)\n{\n  if |xs| == 0 then [] else [f(xs[0])] + ApplyAll(f, xs[1..])\n}\n\nmethod Main() {\n  var addTen := Add(10);\n  print Twice(addTen, 1), \"\\n\";\n  print Compose(Add(1), x => x * 2)(5), \"\\n\";\n\n  var invert := x requires x != 0 => 100 / x;\n  print ApplyAll(invert, [4, 5, 10]), \"\\n\";\n}\n"
+},
+"runfp_fib": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors\n2880067194370816120",
+"rc": 0,
+"src": "function Fib(n: nat): nat {\n  if n < 2 then n else Fib(n - 1) + Fib(n - 2)\n}\n\n// a and b are two neighbours in the sequence.\n// Each step moves both one place along.\nfunction {:tailrecursion} FibGo(n: nat, a: nat, b: nat): nat {\n  if n == 0 then a else FibGo(n - 1, b, a + b)\n}\n\n// Start at place k, take n steps, and you are at k + n\nlemma FibGoIsRight(n: nat, k: nat)\n  ensures FibGo(n, Fib(k), Fib(k + 1)) == Fib(k + n)\n{\n  if n > 0 {\n    FibGoIsRight(n - 1, k + 1);\n  }\n}\n\nfunction FastFib(n: nat): nat\n  ensures FastFib(n) == Fib(n)\n{\n  FibGoIsRight(n, 0);\n  FibGo(n, 0, 1)\n}\n\nmethod Main() {\n  print FastFib(90), \"\\n\";\n}\n"
+},
+"runfp_fibstream": {
+"out": "Dafny program verifier finished with 7 verified, 0 errors\n[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n2880067194370816120",
+"rc": 0,
+"src": "codatatype Stream<T> = More(head: T, tail: Stream<T>)\n\n// Every Fibonacci number, one after another, for ever\nfunction Fibonacci(current: nat, next: nat): Stream<nat> {\n  More(current, Fibonacci(next, current + next))\n}\n\nfunction Take<T>(n: nat, s: Stream<T>): seq<T> {\n  if n == 0 then [] else [s.head] + Take(n - 1, s.tail)\n}\n\nfunction Nth<T>(n: nat, s: Stream<T>): T {\n  if n == 0 then s.head else Nth(n - 1, s.tail)\n}\n\n// The textbook definition, to compare against\nfunction Fib(n: nat): nat {\n  if n < 2 then n else Fib(n - 1) + Fib(n - 2)\n}\n\n// Element number n of the stream really is Fib(n)\nlemma StreamIsFib(n: nat, k: nat)\n  ensures Nth(n, Fibonacci(Fib(k), Fib(k + 1))) == Fib(k + n)\n{\n  if n > 0 {\n    StreamIsFib(n - 1, k + 1);\n  }\n}\n\nmethod Main() {\n  print Take(10, Fibonacci(0, 1)), \"\\n\";\n  print Nth(90, Fibonacci(0, 1)), \"\\n\";\n}\n"
+},
+"runfp_hof": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors\n20",
+"rc": 0,
+"src": "datatype List<T> = Nil | Cons(head: T, tail: List<T>)\n\nfunction Map<A, B>(f: A -> B, xs: List<A>): List<B> {\n  match xs\n  case Nil => Nil\n  case Cons(x, rest) => Cons(f(x), Map(f, rest))\n}\n\nfunction Filter<A>(keep: A -> bool, xs: List<A>): List<A> {\n  match xs\n  case Nil => Nil\n  case Cons(x, rest) =>\n    if keep(x) then Cons(x, Filter(keep, rest))\n    else Filter(keep, rest)\n}\n\nfunction FoldRight<A, B>(f: (A, B) -> B, start: B, xs: List<A>): B {\n  match xs\n  case Nil => start\n  case Cons(x, rest) => f(x, FoldRight(f, start, rest))\n}\n\n// Two passes over the list equal one pass\nlemma MapFusion<A, B, C>(f: A -> B, g: B -> C, xs: List<A>)\n  ensures Map(g, Map(f, xs)) == Map(x => g(f(x)), xs)\n{\n}\n\n// Filtering early or late gives the same result\nlemma FilterMap<A, B>(f: A -> B, keep: B -> bool, xs: List<A>)\n  ensures Filter(keep, Map(f, xs))\n       == Map(f, Filter(x => keep(f(x)), xs))\n{\n  match xs\n  case Nil =>\n  case Cons(x, rest) => FilterMap(f, keep, rest);\n}\n\nmethod Main() {\n  var xs := Cons(1, Cons(2, Cons(3, Cons(4, Nil))));\n  var total := FoldRight((x, sum) => x + sum, 0,\n                 Map(x => x * x, Filter(x => x % 2 == 0, xs)));\n  print total, \"\\n\";\n}\n"
+},
+"runfp_pipeline": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors\n4250",
+"rc": 0,
+"src": "module Shop {\n  import Std.Collections.Seq\n\n  datatype Status = Open | Paid | Refunded\n  datatype Order = Order(id: nat, cents: int, status: Status)\n\n  function Revenue(orders: seq<Order>): int {\n    var paid := Seq.Filter((o: Order) => o.status.Paid?, orders);\n    var amounts := Seq.Map((o: Order) => o.cents, paid);\n    Seq.FoldLeft((sum, c) => sum + c, 0, amounts)\n  }\n\n  method Main() {\n    var orders := [Order(1, 25_00, Paid), Order(2, 90_00, Open),\n                   Order(3, 17_50, Paid), Order(4, 60_00, Refunded)];\n    print Revenue(orders), \"\\n\";\n  }\n}\n"
+},
+"runfp_predicates": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors\n[12, 20]\n[11, 12, 7, 20]",
+"rc": 0,
+"src": "function Both<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) && q(x)\n}\n\nfunction Either<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) || q(x)\n}\n\nfunction Not<A>(p: A -> bool): A -> bool {\n  x => !p(x)\n}\n\nfunction Keep<A>(p: A -> bool, xs: seq<A>): seq<A> {\n  if |xs| == 0 then []\n  else if p(xs[0]) then [xs[0]] + Keep(p, xs[1..])\n  else Keep(p, xs[1..])\n}\n\n// Two filters in a row equal one combined filter\nlemma KeepTwice<A>(p: A -> bool, q: A -> bool, xs: seq<A>)\n  ensures Keep(p, Keep(q, xs))\n       == Keep(Both(p, q), xs)\n{\n  if |xs| > 0 {\n    KeepTwice(p, q, xs[1..]);\n    if q(xs[0]) {\n      var rest := Keep(q, xs[1..]);\n      assert ([xs[0]] + rest)[1..] == rest;\n    }\n  }\n}\n\nmethod Main() {\n  var even := x => x % 2 == 0;\n  var big := x => x > 10;\n  var nums := [4, 11, 12, 7, 20];\n  print Keep(Both(even, big), nums), \"\\n\";\n  print Keep(Either(Not(even), big), nums), \"\\n\";\n}\n"
+},
+"runfp_set": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors\nfalse true",
+"rc": 0,
+"src": "datatype Tree = Leaf | Node(left: Tree, key: int, right: Tree)\n\n// The meaning of a tree: the set of keys inside it\nfunction Keys(t: Tree): set<int> {\n  match t\n  case Leaf => {}\n  case Node(l, k, r) => Keys(l) + {k} + Keys(r)\n}\n\npredicate Ordered(t: Tree) {\n  match t\n  case Leaf => true\n  case Node(l, k, r) =>\n    Ordered(l) && Ordered(r) &&\n    (forall x :: x in Keys(l) ==> x < k) &&\n    (forall x :: x in Keys(r) ==> x > k)\n}\n\nfunction Insert(t: Tree, x: int): (t': Tree)\n  requires Ordered(t)\n  ensures Ordered(t')\n  ensures Keys(t') == Keys(t) + {x}\n{\n  match t\n  case Leaf => Node(Leaf, x, Leaf)\n  case Node(l, k, r) =>\n    if x < k then Node(Insert(l, x), k, r)\n    else if x > k then Node(l, k, Insert(r, x))\n    else t\n}\n\nfunction Has(t: Tree, x: int): (found: bool)\n  requires Ordered(t)\n  ensures found <==> x in Keys(t)\n{\n  match t\n  case Leaf => false\n  case Node(l, k, r) =>\n    if x < k then Has(l, x)\n    else if x > k then Has(r, x)\n    else true\n}\n\nmethod Main() {\n  var before := Insert(Insert(Insert(Leaf, 5), 3), 8);\n  var after := Insert(before, 7);\n  print Has(before, 7), \" \", Has(after, 7), \"\\n\";\n}\n"
+},
+"runfp_stream": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors\n[1, 4, 9, 16, 25, 36]",
+"rc": 0,
+"src": "codatatype Stream<T> = More(head: T, tail: Stream<T>)\n\nfunction From(n: int): Stream<int> {\n  More(n, From(n + 1))              // never ends, and that's fine\n}\n\nfunction Map<A, B>(f: A -> B, s: Stream<A>): Stream<B> {\n  More(f(s.head), Map(f, s.tail))\n}\n\nfunction Take<T>(n: nat, s: Stream<T>): seq<T> {\n  if n == 0 then [] else [s.head] + Take(n - 1, s.tail)\n}\n\n// A fact about two endless streams\ngreatest lemma AddOne(n: int)\n  ensures Map(x => x + 1, From(n)) == From(n + 1)\n{\n  AddOne(n + 1);\n}\n\nmethod Main() {\n  print Take(6, Map(x => x * x, From(1))), \"\\n\";\n}\n"
+},
+"runfp_worker": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors\n2432902008176640000",
+"rc": 0,
+"src": "// The definition: clear and simple\nfunction Factorial(n: nat): nat {\n  if n == 0 then 1 else n * Factorial(n - 1)\n}\n\n// The worker: `acc` carries the answer so far\nfunction {:tailrecursion} Go(n: nat, acc: nat): nat {\n  if n == 0 then acc else Go(n - 1, acc * n)\n}\n\n// The wrapper: callers never see `acc`\nfunction FastFactorial(n: nat): nat {\n  Go(n, 1)\n}\n\n// What the worker does for ANY acc, not only for 1\nlemma GoIsRight(n: nat, acc: nat)\n  ensures Go(n, acc) == acc * Factorial(n)\n{\n  if n > 0 {\n    GoIsRight(n - 1, acc * n);\n  }\n}\n\nlemma SameAnswer(n: nat)\n  ensures FastFactorial(n) == Factorial(n)\n{\n  GoIsRight(n, 1);\n}\n\nmethod Main() {\n  print FastFactorial(20), \"\\n\";\n}\n"
+},
+"runp_bucket": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors\nt=0 ok\nt=0 ok\nt=0 ok\nt=0 wait\nt=2 ok\nt=2 ok\nt=2 wait",
+"rc": 0,
+"src": "class RateLimiter {\n  const capacity: nat          // biggest burst we allow\n  const rate: nat              // tokens added per second\n  var tokens: nat\n  var lastSeen: nat            // clock reading, in seconds\n\n  ghost const start: nat\n  ghost var granted: nat       // everything ever handed out\n\n  ghost predicate Valid()\n    reads this\n  {\n    tokens <= capacity && start <= lastSeen &&\n    granted + tokens <= capacity + rate * (lastSeen - start)\n  }\n\n  constructor (capacity: nat, rate: nat, now: nat)\n    ensures Valid() && granted == 0\n    ensures this.capacity == capacity && this.rate == rate\n    ensures start == now && lastSeen == now\n  {\n    this.capacity := capacity;\n    this.rate := rate;\n    tokens := capacity;\n    lastSeen := now;\n    start := now;\n    granted := 0;\n  }\n\n  method Allow(now: nat, cost: nat) returns (ok: bool)\n    requires Valid() && lastSeen <= now\n    modifies this\n    ensures Valid() && lastSeen == now\n    ensures granted == old(granted) + if ok then cost else 0\n    // the promise you would put in the API docs:\n    ensures granted <= capacity + rate * (now - start)\n  {\n    var refill := rate * (now - lastSeen);\n    assert rate * (now - start)\n        == rate * (lastSeen - start) + refill;\n    tokens := if tokens + refill < capacity\n              then tokens + refill else capacity;\n    lastSeen := now;\n    ok := cost <= tokens;\n    if ok {\n      tokens := tokens - cost;\n      granted := granted + cost;\n    }\n  }\n}\n\nmethod Main() {\n  var limiter := new RateLimiter(3, 1, 0);   // burst 3, then 1/s\n  var times := [0, 0, 0, 0, 2, 2, 2];\n  for i := 0 to |times|\n    invariant limiter.Valid()\n    invariant limiter.lastSeen == if i == 0 then 0 else times[i - 1]\n  {\n    var ok := limiter.Allow(times[i], 1);\n    print \"t=\", times[i], if ok then \" ok\\n\" else \" wait\\n\";\n  }\n}\n"
+},
+"runp_compiler": {
+"out": "Dafny program verifier finished with 10 verified, 0 errors\nExpr.Add(Expr.Var(\"x\"), Expr.Num(6))\n[Instr.Load(\"x\"), Instr.Push(6), Instr.Plus]\n[42]",
+"rc": 0,
+"src": "//@begin expr\ndatatype Expr =\n  | Num(n: int)\n  | Var(name: string)\n  | Add(l: Expr, r: Expr)\n  | Mul(l: Expr, r: Expr)\n\ntype Env = string -> int\n\nfunction Eval(e: Expr, env: Env): int {\n  match e\n  case Num(n) => n\n  case Var(x) => env(x)\n  case Add(l, r) => Eval(l, env) + Eval(r, env)\n  case Mul(l, r) => Eval(l, env) * Eval(r, env)\n}\n//@end\n\n//@begin opt\nfunction Optimize(e: Expr): Expr {\n  match e\n  case Num(_) => e\n  case Var(_) => e\n  case Add(l, r) =>\n    var l', r' := Optimize(l), Optimize(r);\n    if l' == Num(0) then r'                       // 0 + x = x\n    else if r' == Num(0) then l'                  // x + 0 = x\n    else if l'.Num? && r'.Num? then Num(l'.n + r'.n)\n    else Add(l', r')\n  case Mul(l, r) =>\n    var l', r' := Optimize(l), Optimize(r);\n    if l' == Num(0) || r' == Num(0) then Num(0)   // 0 * x = 0\n    else if l' == Num(1) then r'                  // 1 * x = x\n    else if r' == Num(1) then l'                  // x * 1 = x\n    else if l'.Num? && r'.Num? then Num(l'.n * r'.n)\n    else Mul(l', r')\n}\n\nlemma OptimizeIsSafe(e: Expr, env: Env)\n  ensures Eval(Optimize(e), env) == Eval(e, env)\n{\n  // Induction over the tree, and Dafny finds it alone\n}\n//@end\n\n//@begin vm\ndatatype Instr = Push(n: int) | Load(name: string) | Plus | Times\n\nfunction Compile(e: Expr): seq<Instr> {\n  match e\n  case Num(n) => [Push(n)]\n  case Var(x) => [Load(x)]\n  case Add(l, r) => Compile(l) + Compile(r) + [Plus]\n  case Mul(l, r) => Compile(l) + Compile(r) + [Times]\n}\n\nfunction Step(i: Instr, st: seq<int>, env: Env): seq<int> {\n  match i\n  case Push(n) => [n] + st\n  case Load(x) => [env(x)] + st\n  case Plus => if |st| < 2 then [] else [st[1] + st[0]] + st[2..]\n  case Times => if |st| < 2 then [] else [st[1] * st[0]] + st[2..]\n}\n\nfunction Run(code: seq<Instr>, st: seq<int>, env: Env): seq<int> {\n  if |code| == 0 then st\n  else Run(code[1..], Step(code[0], st, env), env)\n}\n//@end\n\n//@begin correct\nlemma RunConcat(a: seq<Instr>, b: seq<Instr>, st: seq<int>, env: Env)\n  ensures Run(a + b, st, env) == Run(b, Run(a, st, env), env)\n{\n  if |a| == 0 {\n    assert a + b == b;\n  } else {\n    assert (a + b)[1..] == a[1..] + b;\n    RunConcat(a[1..], b, Step(a[0], st, env), env);\n  }\n}\n\n// Running the compiled code leaves the right answer on the stack\nlemma CompilerIsCorrect(e: Expr, st: seq<int>, env: Env)\n  ensures Run(Compile(e), st, env) == [Eval(e, env)] + st\n  decreases e, 1\n{\n  match e\n  case Num(_) =>\n  case Var(_) =>\n  case Add(_, _) => TwoThenOp(e, Plus, st, env);\n  case Mul(_, _) => TwoThenOp(e, Times, st, env);\n}\n\nlemma TwoThenOp(e: Expr, op: Instr, st: seq<int>, env: Env)\n  requires e.Add? || e.Mul?\n  ensures Run(Compile(e.l) + Compile(e.r) + [op], st, env)\n       == Step(op, [Eval(e.r, env), Eval(e.l, env)] + st, env)\n  decreases e, 0\n{\n  RunConcat(Compile(e.l) + Compile(e.r), [op], st, env);\n  RunConcat(Compile(e.l), Compile(e.r), st, env);\n  CompilerIsCorrect(e.l, st, env);\n  CompilerIsCorrect(e.r, [Eval(e.l, env)] + st, env);\n  assert [Eval(e.r, env)] + ([Eval(e.l, env)] + st)\n      == [Eval(e.r, env), Eval(e.l, env)] + st;\n}\n//@end\n\n//@begin main\nmethod Main() {\n  // (x * 1) + (2 * 3)\n  var e := Add(Mul(Var(\"x\"), Num(1)), Mul(Num(2), Num(3)));\n  var env := name => if name == \"x\" then 36 else 0;\n  var small := Optimize(e);\n  print small, \"\\n\";\n  print Compile(small), \"\\n\";\n  print Run(Compile(small), [], env), \"\\n\";\n}\n//@end\n"
+},
+"runp_ledger": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors\nOutcome.Done([7000, 2000, 3000])\nOutcome.Refused(\"not enough money\")",
+"rc": 0,
+"src": "type Ledger = seq<nat>          // balance in cents, by account number\n\ndatatype Outcome = Done(ledger: Ledger) | Refused(why: string)\n\nfunction Total(l: Ledger): nat {\n  if |l| == 0 then 0 else l[0] + Total(l[1..])\n}\n\n// Changing one balance changes the total by exactly that much\nlemma TotalAfterUpdate(l: Ledger, i: nat, v: nat)\n  requires i < |l|\n  ensures Total(l[i := v]) == Total(l) - l[i] + v\n{\n  if i == 0 {\n    assert l[0 := v][1..] == l[1..];\n  } else {\n    assert l[i := v][1..] == l[1..][i - 1 := v];\n    TotalAfterUpdate(l[1..], i - 1, v);\n  }\n}\n\nmethod Transfer(l: Ledger, from: nat, to: nat, amount: nat)\n  returns (res: Outcome)\n  ensures res.Done? ==> Total(res.ledger) == Total(l)\n  ensures res.Done? ==> |res.ledger| == |l|\n  ensures res.Done? <==>\n    from < |l| && to < |l| && from != to && amount <= l[from]\n{\n  if from >= |l| || to >= |l| { return Refused(\"no such account\"); }\n  if from == to { return Refused(\"same account\"); }\n  if amount > l[from] { return Refused(\"not enough money\"); }\n\n  var step := l[from := l[from] - amount];\n  TotalAfterUpdate(l, from, l[from] - amount);\n  TotalAfterUpdate(step, to, step[to] + amount);\n  return Done(step[to := step[to] + amount]);\n}\n\nmethod Main() {\n  var bank := [100_00, 20_00, 0];\n  var a := Transfer(bank, 0, 2, 30_00);\n  print a, \"\\n\";\n  var b := Transfer(bank, 1, 0, 50_00);\n  print b, \"\\n\";\n}\n"
+},
+"runp_policy": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors\nAna: true, Leo: false",
+"rc": 0,
+"src": "datatype Role = Viewer | Editor | Admin\n\ndatatype User = User(name: string, role: Role, suspended: bool)\n\ndatatype Doc = Doc(owner: string, locked: bool, isPublic: bool)\n\npredicate Owns(u: User, d: Doc) {\n  u.name == d.owner\n}\n\npredicate CanRead(u: User, d: Doc) {\n  !u.suspended &&\n  (d.isPublic || Owns(u, d) || !u.role.Viewer?)\n}\n\npredicate CanEdit(u: User, d: Doc) {\n  !u.suspended &&\n  (Owns(u, d) || !u.role.Viewer?) &&\n  (d.locked ==> u.role.Admin?)\n}\n\npredicate CanDelete(u: User, d: Doc) {\n  CanEdit(u, d) && (Owns(u, d) || u.role.Admin?)\n}\n\n// Each permission includes the smaller ones\nlemma PermissionsNest(u: User, d: Doc)\n  ensures CanDelete(u, d) ==> CanEdit(u, d)\n  ensures CanEdit(u, d) ==> CanRead(u, d)\n{\n}\n\nlemma SuspendedMeansOut(u: User, d: Doc)\n  requires u.suspended\n  ensures !CanRead(u, d)\n  ensures !CanEdit(u, d)\n  ensures !CanDelete(u, d)\n{\n}\n\nlemma LockedIsForAdmins(u: User, d: Doc)\n  requires d.locked && CanEdit(u, d)\n  ensures u.role.Admin?\n{\n}\n\nmethod Delete(u: User, d: Doc) returns (ok: bool)\n  ensures ok <==> CanDelete(u, d)\n{\n  ok := CanDelete(u, d);   // the same rule, running\n}\n\nmethod Main() {\n  var plan := Doc(\"Ana\", false, true);\n  var ana := User(\"Ana\", Viewer, false);\n  var leo := User(\"Leo\", Editor, false);\n  var a := Delete(ana, plan);\n  var b := Delete(leo, plan);\n  print \"Ana: \", a, \", Leo: \", b, \"\\n\";\n}\n"
+},
+"runp_rle": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors\nw4 b3 w1 -> wwwwbbbw",
+"rc": 0,
+"src": "datatype Run = Run(ch: char, count: nat)\n\nfunction Expand(r: Run): string {\n  seq(r.count, _ => r.ch)\n}\n\nfunction Decode(runs: seq<Run>): string {\n  if |runs| == 0 then \"\"\n  else Expand(runs[0]) + Decode(runs[1..])\n}\n\nmethod Encode(s: string) returns (runs: seq<Run>)\n  ensures Decode(runs) == s            // the round trip is lossless\n  ensures |runs| <= |s|                // and never longer than the input\n{\n  runs := [];\n  var i := |s|;\n  while i > 0                          // walk from right to left\n    invariant 0 <= i <= |s|\n    invariant Decode(runs) == s[i..]\n    invariant |runs| <= |s| - i\n  {\n    i := i - 1;\n    if |runs| > 0 && runs[0].ch == s[i] {\n      var bigger := Run(s[i], runs[0].count + 1);\n      assert Expand(bigger) == [s[i]] + Expand(runs[0]);\n      runs := [bigger] + runs[1..];\n    } else {\n      assert Expand(Run(s[i], 1)) == [s[i]];\n      runs := [Run(s[i], 1)] + runs;\n    }\n    assert s[i..] == [s[i]] + s[i + 1..];\n  }\n}\n\nmethod Main() {\n  var runs := Encode(\"wwwwbbbw\");\n  for i := 0 to |runs| {\n    print [runs[i].ch], runs[i].count, \" \";\n  }\n  print \"-> \", Decode(runs), \"\\n\";\n}\n"
+},
+"runp_rooms": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors\nAna: booked\nLeo: booked\nZoe: clash\nMax: booked",
+"rc": 0,
+"src": "datatype Booking = Booking(start: nat, end: nat, who: string)\n\npredicate Clash(a: Booking, b: Booking) {\n  a.start < b.end && b.start < a.end\n}\n\npredicate NoDoubleBooking(day: seq<Booking>) {\n  forall i, j :: 0 <= i < j < |day| ==> !Clash(day[i], day[j])\n}\n\nmethod Book(day: seq<Booking>, b: Booking)\n  returns (ok: bool, newDay: seq<Booking>)\n  requires NoDoubleBooking(day)\n  requires b.start < b.end\n  ensures NoDoubleBooking(newDay)\n  // we say no only when there is a real clash\n  ensures ok <==> forall x :: x in day ==> !Clash(x, b)\n  ensures newDay == if ok then day + [b] else day\n{\n  for i := 0 to |day|\n    invariant forall k :: 0 <= k < i ==> !Clash(day[k], b)\n  {\n    if Clash(day[i], b) {\n      return false, day;\n    }\n  }\n  return true, day + [b];\n}\n\nmethod Main() {\n  var day: seq<Booking> := [];\n  var wishes := [Booking(9, 10, \"Ana\"), Booking(11, 13, \"Leo\"),\n                 Booking(12, 14, \"Zoe\"), Booking(10, 11, \"Max\")];\n  for i := 0 to |wishes|\n    invariant NoDoubleBooking(day)\n  {\n    var ok;\n    ok, day := Book(day, wishes[i]);\n    print wishes[i].who, if ok then \": booked\\n\" else \": clash\\n\";\n  }\n}\n"
+},
+"runp_sort": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors\n[1, 3, 3, 5, 8, 9]",
+"rc": 0,
+"src": "predicate Sorted(s: seq<int>) {\n  forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j]\n}\n\nmethod MergeSort(s: seq<int>) returns (r: seq<int>)\n  ensures Sorted(r)                       // it is in order\n  ensures multiset(r) == multiset(s)      // nothing lost or invented\n  decreases |s|\n{\n  if |s| <= 1 { return s; }\n  var mid := |s| / 2;\n  assert s == s[..mid] + s[mid..];\n  var left := MergeSort(s[..mid]);\n  var right := MergeSort(s[mid..]);\n  r := Merge(left, right);\n}\n\nmethod Merge(a: seq<int>, b: seq<int>) returns (r: seq<int>)\n  requires Sorted(a) && Sorted(b)\n  ensures Sorted(r)\n  ensures multiset(r) == multiset(a) + multiset(b)\n{\n  r := [];\n  var i, j := 0, 0;\n  while i < |a| || j < |b|\n    invariant 0 <= i <= |a| && 0 <= j <= |b|\n    invariant Sorted(r)\n    // everything still waiting is at least as big as what we placed\n    invariant forall x, k :: 0 <= x < |r| && i <= k < |a| ==> r[x] <= a[k]\n    invariant forall x, k :: 0 <= x < |r| && j <= k < |b| ==> r[x] <= b[k]\n    invariant multiset(r) == multiset(a[..i]) + multiset(b[..j])\n    decreases |a| - i + |b| - j\n  {\n    if j == |b| || (i < |a| && a[i] <= b[j]) {\n      assert a[..i + 1] == a[..i] + [a[i]];\n      r := r + [a[i]];\n      i := i + 1;\n    } else {\n      assert b[..j + 1] == b[..j] + [b[j]];\n      r := r + [b[j]];\n      j := j + 1;\n    }\n  }\n  assert a[..i] == a && b[..j] == b;\n}\n\nmethod Main() {\n  var r := MergeSort([5, 3, 9, 1, 3, 8]);\n  print r, \"\\n\";\n}\n"
+},
+"runperson": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\nAna is 31",
+"rc": 0,
+"src": "datatype Person = Person(name: string, age: nat)\n\nmethod Main() {\n  var ana := Person(\"Ana\", 31);\n  print ana.name, \" is \", ana.age, \"\\n\";\n\n  var older := ana.(age := 32);         // a copy with one change\n  assert ana.age == 31;                 // ana herself never changes\n  assert ana == Person(\"Ana\", 31);      // compared by contents\n}\n"
+},
+"runperson_class": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors\nLeo is 18",
+"rc": 0,
+"src": "class Person {\n  const name: string     // set once, never changes\n  var age: nat           // can change\n\n  constructor (name: string, age: nat)\n    ensures this.name == name && this.age == age\n  {\n    this.name := name;\n    this.age := age;\n  }\n\n  predicate IsAdult()    // a function: it only looks\n    reads this\n  {\n    age >= 18\n  }\n\n  method Birthday()      // a method: it changes the object\n    modifies this\n    ensures age == old(age) + 1\n  {\n    age := age + 1;\n  }\n}\n\nmethod Main() {\n  var leo := new Person(\"Leo\", 17);\n  leo.Birthday();        // the same leo, one year older\n  assert leo.IsAdult();\n  print leo.name, \" is \", leo.age, \"\\n\";\n}\n"
+},
+"runperson_members": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors\nHi, Leo, you are 18",
+"rc": 0,
+"src": "datatype Person = Person(name: string, age: nat) {\n  predicate IsAdult() {\n    age >= 18\n  }\n\n  function Greeting(): string {\n    \"Hi, \" + name\n  }\n\n  function Birthday(): Person {    // returns a NEW person\n    this.(age := age + 1)\n  }\n}\n\nmethod Main() {\n  var leo := Person(\"Leo\", 17);\n  var next := leo.Birthday();\n  assert !leo.IsAdult() && next.IsAdult();\n  print next.Greeting(), \", you are \", next.age, \"\\n\";\n}\n"
+},
+"runseq_or_array": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\n[0, 99, 30] [10, 99, 30] [0, 1, 4, 9]",
+"rc": 0,
+"src": "method Main() {\n  // A sequence is a value. \"Changing\" it makes a new one.\n  var s: seq<int> := [10, 20, 30];\n  var t := s[1 := 99];\n  assert s[1] == 20 && t[1] == 99;\n\n  // An array is a place in memory.\n  var a: array<int> := new int[3];   // 3 slots, contents unknown\n  a[0], a[1], a[2] := 10, 20, 30;\n  var b := a;                        // a second name for the SAME array\n  b[1] := 99;\n  assert a[1] == 99;                 // a sees the change\n\n  // Two more ways to create one\n  var c := new int[] [7, 8, 9];      // list the contents\n  var d := new int[4](i => i * i);   // give a rule: 0, 1, 4, 9\n  assert c.Length == 3 && d[3] == 9;\n\n  // From array to sequence: a snapshot\n  var frozen: seq<int> := a[..];\n  a[0] := 0;\n  assert frozen[0] == 10;            // the snapshot stays as it was\n\n  print a[..], \" \", frozen, \" \", d[..], \"\\n\";\n}\n"
+},
+"runstd_arraysearch": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\nWrappers.Option.Some(3)",
+"rc": 0,
+"src": "module Demo {\n  import Std.Collections.Array\n  import opened Std.Wrappers\n\n  method Main() {\n    var a := new int[] [2, 3, 5, 8, 13];\n    var where := Array.BinarySearch(a, 8, (x, y) => x < y);\n    print where, \"\\n\";\n  }\n}\n"
+},
+"runstd_dynarray": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\n2 items, the first is: write spec",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.DynamicArray\n\n  method Main() {\n    var todo := new DynamicArray<string>();\n    todo.Push(\"write spec\");        // grows by itself\n    todo.Push(\"prove it\");\n    todo.Push(\"ship it\");\n    todo.Put(1, \"prove it twice\");  // change one in place\n    todo.PopFast();                 // drop the last one\n\n    assert todo.items == [\"write spec\", \"prove it twice\"];\n    print todo.size, \" items, the first is: \", todo.At(0), \"\\n\";\n  }\n}\n"
+},
+"runstd_json": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\n{\"name\":\"Daphne\",\"age\":7,\"tags\":[\"tree\",true,null]}\ntrue",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.Wrappers\n  import Std.JSON.API\n  import opened Std.JSON.Values\n  import opened Std.Unicode.UnicodeStringsWithUnicodeChar\n\n  method Main() {\n    var j := Object([\n      (\"name\", String(\"Daphne\")),\n      (\"age\", Number(Int(7))),\n      (\"tags\", Array([String(\"tree\"), Bool(true), Null]))]);\n    var bytes :- expect API.Serialize(j);\n    var text :- expect FromUTF8Checked(bytes);\n    print text, \"\\n\";\n\n    var back :- expect API.Deserialize(bytes);\n    print back == j, \"\\n\";\n  }\n}\n"
+},
+"runstd_mutmap": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\ntea: 5\n2 kinds of item",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.Concurrent\n  import opened Std.Wrappers\n\n  method Main() {\n    // The rule says what every entry must satisfy: here, no negative stock\n    var stock := new MutableMap<string, int>((item, count) => count >= 0);\n    stock.Put(\"tea\", 3);\n    stock.Put(\"jam\", 0);\n    stock.Put(\"tea\", 5);            // replaces the 3\n\n    var tea := stock.Get(\"tea\");\n    if tea.Some? {\n      assert tea.value >= 0;        // known from the rule\n      print \"tea: \", tea.value, \"\\n\";\n    }\n    var n := stock.Size();\n    print n, \" kinds of item\\n\";\n  }\n}\n"
+},
+"runstd_result": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors\nsorry: odd number\n5",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.Wrappers\n\n  function Half(n: int): Result<int, string> {\n    if n % 2 == 0 then Success(n / 2)\n    else Failure(\"odd number\")\n  }\n\n  method Quarter(n: int) returns (r: Result<int, string>)\n    ensures r.Success? ==> r.value * 4 == n\n  {\n    var h :- Half(n);     // a Failure returns from here at once\n    var q :- Half(h);\n    return Success(q);\n  }\n\n  method Main() {\n    var r := Quarter(6);\n    match r {\n      case Success(q) => print \"a quarter is \", q, \"\\n\";\n      case Failure(why) => print \"sorry: \", why, \"\\n\";\n    }\n    var x :- expect Half(10);    // or: crash loudly on Failure\n    print x, \"\\n\";\n  }\n}\n"
+},
+"runstd_seq": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\n[5, 9, 16, 17, 24, 43]\n[4, 8, 16, 42]\n108\n[42, 23, 16, 15, 8, 4]\n42 3\nWrappers.Option.Some(2)\nred + green + blue\n-12! 255\nWrappers.Option.Some(3) Wrappers.Option.None",
+"rc": 0,
+"src": "module Demo {\n  import Std.Collections.Seq\n  import Std.Collections.Map\n  import Std.Math\n  import Std.Strings\n\n  method Main() {\n    var s := [4, 8, 15, 16, 23, 42];\n\n    print Seq.Map(x => x + 1, s), \"\\n\";\n    print Seq.Filter(x => x % 2 == 0, s), \"\\n\";\n    print Seq.FoldLeft((acc, x) => acc + x, 0, s), \"\\n\";\n    print Seq.Reverse(s), \"\\n\";\n    print Seq.Max(s), \" \", Math.Min(3, 7), \"\\n\";\n    print Seq.IndexOfOption(s, 15), \"\\n\";\n\n    var words := Seq.Split(\"red,green,blue\", ',');\n    print Seq.Join(words, \" + \"), \"\\n\";\n    print Strings.OfInt(-12) + \"!\", \" \", Strings.ToNat(\"250\") + 5, \"\\n\";\n\n    var stock := map[\"tea\" := 3];\n    print Map.Get(stock, \"tea\"), \" \", Map.Get(stock, \"jam\"), \"\\n\";\n  }\n}\n"
+},
+"runstd_setmap": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\nWrappers.Option.Some(3) Wrappers.Option.None\n0\n2 left\n1 kept\n3 2 {0, 1, 2, 3}",
+"rc": 0,
+"src": "module Demo {\n  import Std.Collections.Map\n  import Std.Collections.Set\n  import opened Std.Wrappers\n\n  method Main() {\n    var prices := map[\"tea\" := 3, \"jam\" := 4, \"rice\" := 2];\n\n    print Map.Get(prices, \"tea\"), \" \", Map.Get(prices, \"salt\"), \"\\n\";\n    print Map.Get(prices, \"salt\").GetOr(0), \"\\n\";       // with a fallback\n    print |Map.Remove(prices, \"jam\")|, \" left\\n\";\n    print |Map.Restrict(prices, {\"tea\"})|, \" kept\\n\";    // keep some keys\n\n    var doubled := Set.Map(x => 2 * x, {1, 2, 3});\n    var small := Set.Filter(x => x < 3, {1, 2, 3});\n    print |doubled|, \" \", |small|, \" \", Set.SetRange(0, 4), \"\\n\";\n  }\n}\n"
+},
+"runtour": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\nDaphne has plenty\n3 apples\n0 1 2 ",
+"rc": 0,
+"src": "method Main() {\n  // Variables: `:=` assigns, types are usually inferred\n  var apples: int := 3;\n  var name := \"Daphne\";\n  var ripe := true;\n\n  // Assign several at once. This is a swap:\n  var a, b := 1, 2;\n  a, b := b, a;\n  assert a == 2 && b == 1;\n\n  // if is a statement...\n  if apples > 2 && ripe {\n    print name, \" has plenty\\n\";\n  } else {\n    print name, \" needs more\\n\";\n  }\n\n  // ...and also an expression\n  var word := if apples == 1 then \"apple\" else \"apples\";\n  print apples, \" \", word, \"\\n\";\n\n  // Counting loops\n  for i := 0 to 3 {\n    print i, \" \";\n  }\n  print \"\\n\";\n}\n"
+},
+"runtuples": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\n4 9",
+"rc": 0,
+"src": "function MinMax(a: int, b: int): (int, int) {\n  if a <= b then (a, b) else (b, a)\n}\n\nmethod Main() {\n  var pair := MinMax(9, 4);\n  assert pair.0 == 4 && pair.1 == 9;   // parts are numbered from 0\n\n  var (lo, hi) := MinMax(9, 4);        // or unpack them into names\n  print lo, \" \", hi, \"\\n\";\n}\n"
+},
+"runtypes_tour": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors\nDafny! starts with 'D' and has 5 letters\n2 true 31 one",
+"rc": 0,
+"src": "method Main() {\n  var name: string := \"Dafny\";\n  var first: char := name[0];\n  print name + \"!\", \" starts with \", first, \" and has \", |name|, \" letters\\n\";\n\n  var primes: seq<int> := [2, 3, 5, 7];            // a list\n  var seen: set<int> := {1, 2, 3};                 // no order, no repeats\n  var ages: map<string, int> := map[\"Ana\" := 31];  // a dictionary\n  var pair: (int, string) := (1, \"one\");           // a tuple\n\n  print primes[0], \" \", 2 in seen, \" \", ages[\"Ana\"], \" \", pair.1, \"\\n\";\n}\n"
+},
+"testt_integration": {
+"out": "\nDafny program verifier finished with 4 verified, 0 errors\nNotesTest.SaveThenLoad: PASSED\nNotesTest.MissingFileIsAFailure: PASSED\n",
+"src": "module Notes {\n  import opened Std.Wrappers\n  import Std.FileIO\n  import Std.Collections.Seq\n\n  function Encode(lines: seq<string>): string {\n    Seq.Join(lines, \"\\n\")\n  }\n\n  function Decode(text: string): seq<string> {\n    Seq.Split(text, '\\n')\n  }\n\n  method Save(path: string, lines: seq<string>)\n    returns (r: Outcome<string>)\n  {\n    r := FileIO.WriteUTF8ToFile(path, Encode(lines));\n  }\n\n  method Load(path: string) returns (r: Result<seq<string>, string>) {\n    var text :- FileIO.ReadUTF8FromFile(path);\n    return Success(Decode(text));\n  }\n}\n\nmodule NotesTest {\n  import opened Std.Wrappers\n  import Notes\n\n  // Goes through the real disk, and through accents and emoji\n  method {:test} SaveThenLoad() returns (r: Result<(), string>) {\n    var lines := [\"milk\", \"pi\u00f1ata\", \"\u2615 beans\"];\n    var saved := Notes.Save(\"notes-test.txt\", lines);\n    expect saved.Pass?, \"could not save\";\n    var back :- Notes.Load(\"notes-test.txt\");\n    expect back == lines, \"the notes changed on the way\";\n    return Success(());\n  }\n\n  method {:test} MissingFileIsAFailure() {\n    var r := Notes.Load(\"no-such-file.txt\");\n    expect r.Failure?;\n  }\n}\n"
+},
+"testt_unit": {
+"out": "\nDafny program verifier finished with 3 verified, 0 errors\nMedianInOrder: FAILED\n\tsrc/16-testing/t_unit.dfy(9,2): median of 1, 2, 3 should be 2\nMedianAllEqual: PASSED\n[Program halted] src/16-testing/t_unit.dfy(1,0): Test failures occurred: see above.\n\n",
+"src": "method Median(a: int, b: int, c: int) returns (m: int)\n  ensures m == a || m == b || m == c\n{\n  m := a;       // keeps the contract, and is still wrong\n}\n\nmethod {:test} MedianInOrder() {\n  var m := Median(1, 2, 3);\n  expect m == 2, \"median of 1, 2, 3 should be 2\";\n}\n\nmethod {:test} MedianAllEqual() {\n  var m := Median(4, 4, 4);\n  expect m == 4;\n}\n"
+},
+"verifyackermann": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "function Ackermann(m: nat, n: nat): nat\n  decreases m, n\n{\n  if m == 0 then n + 1\n  else if n == 0 then Ackermann(m - 1, 1)\n  else Ackermann(m - 1, Ackermann(m, n - 1))\n}\n"
+},
+"verifyarrays_main": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "//@begin swap\nmethod Swap(a: array<int>, i: nat, j: nat)\n  requires i < a.Length && j < a.Length\n  modifies a\n  ensures a[i] == old(a[j])\n  ensures a[j] == old(a[i])\n  ensures forall k :: 0 <= k < a.Length && k != i && k != j ==> a[k] == old(a[k])\n{\n  a[i], a[j] := a[j], a[i];\n}\n//@end\n\n//@begin main\nmethod Main() {\n  var a := new int[3];         // three slots\n  a[0], a[1], a[2] := 10, 20, 30;\n  // or list the contents\n  var b := new int[] [7, 8];\n\n  Swap(a, 0, 2);\n  assert a[0] == 30 && a[1] == 20 && a[2] == 10;\n  assert b[0] == 7;  // Swap can't touch b\n  print a[..], \"\\n\";\n}\n//@end\n"
+},
+"verifyarrows_num": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Arrows(n: int) {\n  // One way: every number above 10 is above 5\n  assert n > 10 ==> n > 5;\n\n  // Both ways: two names for the same thing\n  assert n > 10 <==> n >= 11;\n}\n"
+},
+"verifybad_abs": {
+"out": "abs.dfy(5,2): Error: a postcondition could not be proved on this return path\nabs.dfy(2,12): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Abs(x: int) returns (y: int)\n  ensures y >= 0\n  ensures y == x || y == -x\n{\n  return x;\n}\n"
+},
+"verifybad_arrows": {
+"out": "arrows.dfy(2,21): Error: assertion might not hold\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Arrows(n: int) {\n  assert n > 5 ==> n > 10;\n}\n"
+},
+"verifybad_assume": {
+"out": "assume.dfy(2,2): Warning: assume statement has no {:axiom} annotation\nDafny program verifier finished with 1 verified, 0 errors\nCompilation failed because warnings were found and --allow-warnings is false",
+"rc": 2,
+"src": "method Risky(x: int) {\n  assume x > 0;\n  assert x >= 1;\n}\n"
+},
+"verifybad_hidden": {
+"out": "hidden.dfy(7,2): Error: assertion might not hold\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "opaque function Double(x: int): int {\n  x + x\n}\n\nmethod Test() {\n  var d := Double(4);\n  assert d == 8;\n}\n"
+},
+"verifybad_index": {
+"out": "index.dfy(3,8): Error: index out of range\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Third(s: seq<int>) returns (x: int)\n{\n  x := s[2];\n}\n"
+},
+"verifybad_inspec": {
+"out": "inspec.dfy(8,15): Error: expression is not allowed to invoke a method (Double)\ninspec.dfy(8,21): Error: method call is not allowed to be used in an expression context (Double)\ninspec.dfy(8,22): Error: expression is not allowed to invoke a method (Double)\ninspec.dfy(8,28): Error: method call is not allowed to be used in an expression context (Double)\n4 resolution/type errors detected in inspec.dfy",
+"rc": 2,
+"src": "method Double(x: int) returns (y: int)\n  ensures y == x + x\n{\n  y := x + x;\n}\n\nmethod Quadruple(x: int) returns (y: int)\n  ensures y == Double(Double(x))\n{\n  y := 4 * x;\n}\n"
+},
+"verifybad_inv_entry": {
+"out": "inv_entry.dfy(4,16): Error: this loop invariant could not be proved on entry\n Related message: loop invariant violation\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Fill() {\n  var i := 0;\n  while i < 10\n    invariant 1 <= i <= 10\n  {\n    i := i + 1;\n  }\n}\n"
+},
+"verifybad_inv_keep": {
+"out": "inv_keep.dfy(4,20): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Fill() {\n  var i := 0;\n  while i < 10\n    invariant i % 2 == 0\n  {\n    i := i + 1;\n  }\n}\n"
+},
+"verifybad_lazy": {
+"out": "lazy.dfy(6,2): Error: assertion might not hold\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "function Median(a: int, b: int, c: int): int {\n  a       // just as lazy as before\n}\n\nlemma Examples() {\n  assert Median(1, 2, 3) == 2;\n}\n"
+},
+"verifybad_match": {
+"out": "match.dfy(4,2): Error: missing case in match expression: Amber\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "datatype Light = Red | Amber | Green\n\nfunction Next(l: Light): Light {\n  match l\n  case Red => Green\n  case Green => Amber\n}\n"
+},
+"verifybad_modifies": {
+"out": "modifies.dfy(4,3): Error: assignment might update an array element not in the enclosing context's modifies clause\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "method Zero(a: array<int>)\n  requires a.Length > 0\n{\n  a[0] := 0;\n}\n"
+},
+"verifybad_opaque": {
+"out": "opaque.dfy(8,2): Error: assertion might not hold\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "method Double(x: int) returns (y: int)\n{\n  y := x + x;\n}\n\nmethod Test() {\n  var d := Double(4);\n  assert d == 8;\n}\n"
+},
+"verifybad_overflow": {
+"out": "overflow.dfy(6,13): Error: result of operation might violate newtype constraint for 'uint8'\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "module Demo {\n  import opened Std.BoundedInts\n\n  method AddBytes(a: uint8, b: uint8) returns (sum: uint8)\n  {\n    sum := a + b;\n  }\n}\n"
+},
+"verifybad_requires": {
+"out": "requires.dfy(8,20): Error: a precondition for this call could not be proved\nrequires.dfy(2,17): Related location: this is the precondition that could not be proved\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "method Average(total: int, count: int) returns (avg: int)\n  requires count > 0\n{\n  avg := total / count;\n}\n\nmethod Report(scores: seq<int>) {\n  var avg := Average(100, |scores|);\n  print avg;\n}\n"
+},
+"verifybad_revrev": {
+"out": "revrev.dfy(7,0): Error: a postcondition could not be proved on this return path\nrevrev.dfy(6,30): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "function Reverse<T>(s: seq<T>): seq<T> {\n  if |s| == 0 then [] else Reverse(s[1..]) + [s[0]]\n}\n\nlemma ReverseTwice<T>(s: seq<T>)\n  ensures Reverse(Reverse(s)) == s\n{\n}\n"
+},
+"verifybad_roundtrip": {
+"out": "roundtrip.dfy(14,2): Error: a postcondition could not be proved on this return path\nroundtrip.dfy(13,34): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "module Notes {\n  import Std.Collections.Seq\n\n  function Encode(lines: seq<string>): string {\n    Seq.Join(lines, \"\\n\")\n  }\n\n  function Decode(text: string): seq<string> {\n    Seq.Split(text, '\\n')\n  }\n\n  lemma RoundTrip(lines: seq<string>)\n    ensures Decode(Encode(lines)) == lines\n  {\n  }\n}\n"
+},
+"verifybad_slice": {
+"out": "slice.dfy(3,0): Error: a postcondition could not be proved on this return path\nslice.dfy(2,12): Related location: this is the postcondition that could not be proved\nslice.dfy(6,16): Error: this invariant could not be proved to be maintained by the loop\n Related message: loop invariant violation\nDafny program verifier finished with 0 verified, 2 errors",
+"rc": 4,
+"src": "method Total(s: seq<int>) returns (t: multiset<int>)\n  ensures t == multiset(s)\n{\n  t := multiset{};\n  for i := 0 to |s|\n    invariant t == multiset(s[..i])\n  {\n    t := t + multiset{s[i]};\n  }\n}\n"
+},
+"verifybad_spec": {
+"out": "spec.dfy(6,15): Error: assertion might not hold\nspec.dfy(2,2): Related location: this proposition could not be proved\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "predicate Sorted(s: seq<int>) {\n  forall i :: 0 <= i < |s| - 1 ==> s[i] < s[i + 1]\n}\n\nlemma SortedMeansWhatIThink() {\n  assert Sorted([1, 2, 2, 9]);\n}\n"
+},
+"verifybad_star": {
+"out": "star.dfy(3,12): Error: A '*' expression is not allowed here\n1 parse errors detected in star.dfy",
+"rc": 2,
+"src": "function Collatz(n: nat): nat\n  requires n > 0\n  decreases *\n{\n  if n == 1 then 1\n  else if n % 2 == 0 then Collatz(n / 2)\n  else Collatz(3 * n + 1)\n}\n"
+},
+"verifybad_subset": {
+"out": "subset.dfy(4,9): Error: value does not satisfy the subset constraints of 'Percent'\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "type Percent = x: int | 0 <= x <= 100\n\nmethod Charge(p: Percent) returns (q: Percent) {\n  q := p + 1;\n}\n"
+},
+"verifybad_sumto": {
+"out": "sumto.dfy(7,0): Error: a postcondition could not be proved on this return path\nsumto.dfy(6,16): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "function Sum(n: nat): nat {\n  if n == 0 then 0 else n + Sum(n - 1)\n}\n\nmethod ComputeSum(n: nat) returns (total: nat)\n  ensures total == Sum(n)\n{\n  total := 0;\n  var i := 0;\n  while i < n\n  {\n    i := i + 1;\n    total := total + i;\n  }\n}\n"
+},
+"verifybad_tailfib": {
+"out": "tailfib.dfy(2,39): Error: to be tail recursive, every use of this function must be part of a tail call or a simple accumulating tail call\n1 resolution/type errors detected in tailfib.dfy",
+"rc": 2,
+"src": "function {:tailrecursion} Fib(n: nat): nat {\n  if n < 2 then n else Fib(n - 1) + Fib(n - 2)\n}\n"
+},
+"verifybad_term": {
+"out": "term.dfy(3,2): Error: cannot prove termination; try supplying a decreases clause for the loop\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Climb(target: nat) {\n  var n := 0;\n  while n != target\n  {\n    n := n + 2;\n  }\n}\n"
+},
+"verifybad_unfold": {
+"out": "unfold.dfy(6,16): Error: assertion might not hold\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "function Sum(n: nat): nat {\n  if n == 0 then 0 else n + Sum(n - 1)\n}\n\nmethod Test(n: nat) {\n  assert Sum(n) == n * (n + 1) / 2;\n}\n"
+},
+"verifybad_vote": {
+"out": "vote.dfy(4,2): Error: a postcondition could not be proved on this return path\nvote.dfy(2,13): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method CanVote(age: nat) returns (ok: bool)\n  ensures ok <==> age >= 18\n{\n  return false;\n}\n"
+},
+"verifybinsearch": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "predicate SortedArray(a: array<int>)\n  reads a\n{\n  forall i, j :: 0 <= i < j < a.Length ==> a[i] <= a[j]\n}\n\nmethod BinarySearch(a: array<int>, key: int) returns (r: int)\n  requires SortedArray(a)\n  ensures r >= 0 ==> r < a.Length && a[r] == key\n  ensures r < 0  ==> key !in a[..]\n{\n  var lo, hi := 0, a.Length;\n  while lo < hi\n    invariant 0 <= lo <= hi <= a.Length\n    invariant forall i :: 0 <= i < lo ==> a[i] < key\n    invariant forall i :: hi <= i < a.Length ==> a[i] > key\n  {\n    var mid := (lo + hi) / 2;\n    if a[mid] < key {\n      lo := mid + 1;\n    } else if a[mid] > key {\n      hi := mid;\n    } else {\n      return mid;\n    }\n  }\n  return -1;\n}\n"
+},
+"verifybymethod": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "function Fib(n: nat): nat {\n  if n < 2 then n else Fib(n - 1) + Fib(n - 2)\n} by method {\n  var a, b := 0, 1;\n  for i := 0 to n\n    invariant a == Fib(i) && b == Fib(i + 1)\n  {\n    a, b := b, a + b;\n  }\n  return a;\n}\n\nmethod Main() {\n  print \"Fib(90) = \", Fib(90), \"\\n\";\n}\n"
+},
+"verifycollatz": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Collatz(start: nat)\n  requires start > 0\n  decreases *            // \"I do not promise this ends\"\n{\n  var n := start;\n  while n != 1\n    invariant n > 0\n    decreases *\n  {\n    n := if n % 2 == 0 then n / 2 else 3 * n + 1;\n  }\n}\n"
+},
+"verifycollections": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Collections() {\n  // seq: ordered, repeats allowed\n  var s := [10, 20, 30, 40];\n  assert |s| == 4 && s[1] == 20;\n  assert s[1..3] == [20, 30];          // slice, end excluded\n  assert s[..2] + s[2..] == s;         // split and glue\n  assert s[0 := 99] == [99, 20, 30, 40]; // copy with one change\n  assert s[0] == 10;                   // the original is intact\n\n  // set: no order, no repeats\n  var t := {1, 2, 3};\n  assert 2 in t && 7 !in t;\n  assert t + {3, 4} == {1, 2, 3, 4};   // union\n  assert t * {2, 9} == {2};            // intersection\n  assert t - {1} == {2, 3};            // difference\n  assert {1, 2} <= t;                  // subset\n\n  // multiset: no order, but it counts\n  var m := multiset(\"banana\");\n  assert m['a'] == 3 && m['n'] == 2 && m['z'] == 0;\n\n  // map: keys to values\n  var ages := map[\"Ana\" := 31, \"Leo\" := 8];\n  assert ages[\"Leo\"] == 8 && \"Zoe\" !in ages;\n  var older := ages[\"Leo\" := 9];       // new map, updated\n  assert older[\"Leo\"] == 9 && ages[\"Leo\"] == 8;\n  assert ages.Keys == {\"Ana\", \"Leo\"};\n}\n"
+},
+"verifycomprehension": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Main() {\n  var squares := seq(6, i => i * i);\n  print squares, \"\\n\";\n\n  var evens := set x | 0 <= x < 10 && x % 2 == 0;\n  print |evens|, \" even numbers\\n\";\n\n  var cubes := map x | 1 <= x <= 3 :: x * x * x;\n  print cubes[3], \"\\n\";\n\n  // \"pick any x such that ...\"\n  assert 8 in evens;            // show that one exists\n  var x :| x in evens && x > 6;\n  assert x == 8;\n  print x, \"\\n\";\n}\n"
+},
+"verifycontradiction": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "lemma EvenSquareEvenRoot(n: int)\n  requires n * n % 2 == 0\n  ensures n % 2 == 0\n{\n  if n % 2 == 1 {                 // suppose it were odd...\n    var k := n / 2;\n    assert n == 2 * k + 1;\n    assert n * n == 2 * (2 * k * k + 2 * k) + 1;\n    assert false;                 // ...then n * n is odd too\n  }\n}\n"
+},
+"verifycounter": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "class Counter {\n  var count: nat\n\n  constructor ()\n    ensures count == 0\n  {\n    count := 0;\n  }\n\n  method Increment()\n    modifies this\n    ensures count == old(count) + 1\n  {\n    count := count + 1;\n  }\n}\n\nmethod Main() {\n  var c := new Counter();\n  c.Increment();\n  c.Increment();\n  assert c.count == 2;\n  print c.count, \"\\n\";\n}\n"
+},
+"verifydatatype": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "datatype Shape =\n  | Circle(radius: real)\n  | Rect(width: real, height: real)\n  | Dot\n\nfunction Area(s: Shape): real {\n  match s\n  case Circle(r) => 3.14159 * r * r\n  case Rect(w, h) => w * h\n  case Dot => 0.0\n}\n\nmethod Main() {\n  var door := Rect(0.9, 2.1);\n  assert door.Rect?;                    // which case is it?\n  assert door.height == 2.1;            // field access\n  var wide := door.(width := 1.2);      // copy with a change\n  print Area(wide), \"\\n\";\n}\n"
+},
+"verifydivmod": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method DivMod(a: nat, b: nat) returns (q: nat, r: nat)\n  requires b > 0\n  ensures a == q * b + r\n  ensures r < b\n{\n  q := a / b;\n  r := a % b;\n}\n\nmethod Main() {\n  var q, r := DivMod(17, 5);\n  print \"17 = \", q, \" * 5 + \", r, \"\\n\";\n}\n"
+},
+"verifyeggs": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method FillsBoxes(eggs: nat, size: nat) returns (ok: bool, ghost boxes: nat)\n  requires size > 0\n  ensures ok ==> eggs == boxes * size\n{\n  ok := eggs % size == 0;\n  boxes := eggs / size;  // only for the proof\n}\n\nmethod Main() {\n  var ok, boxes := FillsBoxes(24, 6);  // boxes is a ghost here too\n  if ok {\n    assert 24 == boxes * 6;\n    print \"No box is left half empty\\n\";\n  }\n}\n"
+},
+"verifyex_account": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors",
+"rc": 0,
+"src": "class Account {\n  var balance: nat\n\n  constructor () ensures balance == 0 { balance := 0; }\n\n  method Deposit(amount: nat)\n    modifies this\n    ensures balance == old(balance) + amount\n  {\n    balance := balance + amount;\n  }\n\n  method Withdraw(amount: nat) returns (ok: bool)\n    modifies this\n    ensures ok <==> amount <= old(balance)\n    ensures balance == old(balance) - if ok then amount else 0\n  {\n    ok := amount <= balance;\n    if ok { balance := balance - amount; }\n  }\n}\n"
+},
+"verifyex_clamp": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Clamp(x: int, lo: int, hi: int) returns (y: int)\n  requires lo <= hi\n  ensures lo <= y <= hi\n  ensures lo <= x <= hi ==> y == x\n  ensures x < lo ==> y == lo\n  ensures x > hi ==> y == hi\n{\n  if x < lo { return lo; }\n  if x > hi { return hi; }\n  return x;\n}\n"
+},
+"verifyex_count": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function CountZeros(s: seq<int>): nat {\n  if |s| == 0 then 0\n  else CountZeros(s[..|s| - 1]) + if s[|s| - 1] == 0 then 1 else 0\n}\n\nmethod Count(s: seq<int>) returns (n: nat)\n  ensures n == CountZeros(s)\n{\n  n := 0;\n  for i := 0 to |s|\n    invariant n == CountZeros(s[..i])\n  {\n    assert s[..i + 1][..i] == s[..i];\n    if s[i] == 0 {\n      n := n + 1;\n    }\n  }\n  assert s[..|s|] == s;\n}\n"
+},
+"verifyex_csv": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "module Exercise {\n  import opened Std.Wrappers\n  import Std.Collections.Seq\n  import Std.Strings\n\n  function ParseNat(s: string): Result<int, string> {\n    if s != \"\" && forall c | c in s :: '0' <= c <= '9'\n    then Success(Strings.ToNat(s))\n    else Failure(\"not a number: '\" + s + \"'\")\n  }\n\n  function SumCsv(line: string): Result<int, string> {\n    var numbers :- Seq.MapWithResult(ParseNat, Seq.Split(line, ','));\n    Success(Seq.FoldLeft((a, b) => a + b, 0, numbers))\n  }\n\n  method Main() {\n    var total :- expect SumCsv(\"10,20,12\");\n    print total, \"\\n\";\n    var oops := SumCsv(\"10,x\");\n    if oops.Failure? { print oops.error, \"\\n\"; }\n  }\n}\n"
+},
+"verifyex_dedup": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Dedup(s: seq<int>) returns (r: seq<int>)\n  ensures forall x :: x in r <==> x in s\n  ensures forall i, j :: 0 <= i < j < |r| ==> r[i] != r[j]\n{\n  r := [];\n  for i := 0 to |s|\n    invariant forall x :: x in r <==> x in s[..i]\n    invariant forall i, j :: 0 <= i < j < |r| ==> r[i] != r[j]\n  {\n    if s[i] !in r {\n      r := r + [s[i]];\n    }\n  }\n}\n"
+},
+"verifyex_list": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "datatype List<T> = Nil | Cons(head: T, tail: List<T>)\n\nfunction Length<T>(xs: List<T>): nat {\n  match xs\n  case Nil => 0\n  case Cons(_, rest) => 1 + Length(rest)\n}\n\nfunction Append<T>(xs: List<T>, ys: List<T>): List<T> {\n  match xs\n  case Nil => ys\n  case Cons(x, rest) => Cons(x, Append(rest, ys))\n}\n\nlemma AppendLength<T>(xs: List<T>, ys: List<T>)\n  ensures Length(Append(xs, ys)) == Length(xs) + Length(ys)\n{\n}\n\nlemma AppendNil<T>(xs: List<T>)\n  ensures Append(xs, Nil) == xs\n{\n}\n"
+},
+"verifyex_mapfold": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "datatype List<T> = Nil | Cons(head: T, tail: List<T>)\n\nfunction Map<A, B>(f: A -> B, xs: List<A>): List<B> {\n  match xs\n  case Nil => Nil\n  case Cons(x, rest) => Cons(f(x), Map(f, rest))\n}\n\nfunction FoldRight<A, B>(f: (A, B) -> B, start: B, xs: List<A>): B {\n  match xs\n  case Nil => start\n  case Cons(x, rest) => f(x, FoldRight(f, start, rest))\n}\n\nlemma MapIsAFold<A, B>(f: A -> B, xs: List<A>)\n  ensures Map(f, xs)\n       == FoldRight((x, done) => Cons(f(x), done), Nil, xs)\n{\n}\n"
+},
+"verifyex_median": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "function One(b: bool): int { if b then 1 else 0 }\n\nmethod Median(a: int, b: int, c: int) returns (m: int)\n  ensures m == a || m == b || m == c\n  // at least two of the three are on each side (or equal)\n  ensures One(a <= m) + One(b <= m) + One(c <= m) >= 2\n  ensures One(a >= m) + One(b >= m) + One(c >= m) >= 2\n{\n  m := if a <= b <= c || c <= b <= a then b\n       else if b <= a <= c || c <= a <= b then a\n       else c;\n}\n"
+},
+"verifyex_odds": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function SumOdds(n: nat): nat {\n  if n == 0 then 0 else SumOdds(n - 1) + (2 * n - 1)\n}\n\nlemma OddsMakeSquares(n: nat)\n  ensures SumOdds(n) == n * n\n{\n  if n > 0 {\n    calc {\n      SumOdds(n);\n      SumOdds(n - 1) + (2 * n - 1);\n      { OddsMakeSquares(n - 1); }\n      (n - 1) * (n - 1) + 2 * n - 1;\n      n * n;\n    }\n  }\n}\n"
+},
+"verifyex_power": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Power(b: int, e: nat): int {\n  if e == 0 then 1 else b * Power(b, e - 1)\n}\n\nmethod ComputePower(b: int, e: nat) returns (p: int)\n  ensures p == Power(b, e)\n{\n  p := 1;\n  for i := 0 to e\n    invariant p == Power(b, i)\n  {\n    p := p * b;\n  }\n}\n"
+},
+"verifyex_reverse": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method ReverseInPlace(a: array<int>)\n  modifies a\n  ensures forall k :: 0 <= k < a.Length ==> a[k] == old(a[a.Length - 1 - k])\n{\n  var i := 0;\n  while i < a.Length / 2\n    invariant 0 <= i <= a.Length / 2\n    // the outer rim is already flipped\n    invariant forall k :: 0 <= k < i ==>\n      a[k] == old(a[a.Length - 1 - k]) &&\n      a[a.Length - 1 - k] == old(a[k])\n    // the middle is untouched\n    invariant forall k :: i <= k < a.Length - i ==>\n      a[k] == old(a[k])\n  {\n    var j := a.Length - 1 - i;\n    a[i], a[j] := a[j], a[i];\n    i := i + 1;\n  }\n}\n"
+},
+"verifyex_revlen": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Reverse<T>(s: seq<T>): seq<T> {\n  if |s| == 0 then [] else Reverse(s[1..]) + [s[0]]\n}\n\nlemma ReverseLength<T>(s: seq<T>)\n  ensures |Reverse(s)| == |s|\n{\n  if |s| > 0 {\n    ReverseLength(s[1..]);\n  }\n}\n"
+},
+"verifyex_two": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method TwoPiles(a: nat, b: nat) {\n  var x, y := a, b;\n  while x > 0 && y > 0\n    decreases x + y\n  {\n    if x < y { y := y - 1; } else { x := x - 1; }\n  }\n}\n"
+},
+"verifyfact": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "function Factorial(n: nat): nat {\n  if n == 0 then 1 else n * Factorial(n - 1)\n}\n\npredicate Even(n: int) {\n  n % 2 == 0\n}\n\nmethod Test() {\n  assert Factorial(5) == 120;\n  assert Even(10) && !Even(7);\n}\n"
+},
+"verifyfactorial": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Factorial(n: nat): nat {\n  if n == 0 then 1 else n * Factorial(n - 1)\n}\n\nmethod Main() {\n  print Factorial(20), \"\\n\";\n  var big := Factorial(5_000);   // 5,000 levels deep, no problem\n  print big % 1_000_003, \"\\n\";\n}\n"
+},
+"verifyfindmax": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method FindMax(s: seq<int>) returns (m: int)\n  requires |s| > 0\n  ensures forall k :: 0 <= k < |s| ==> s[k] <= m\n  ensures m in s\n{\n  m := s[0];\n  for i := 1 to |s|\n    invariant forall k :: 0 <= k < i ==> s[k] <= m\n    invariant m in s\n  {\n    if s[i] > m {\n      m := s[i];\n    }\n  }\n}\n"
+},
+"verifyfirst_abs": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Abs(x: int) returns (y: int)\n  ensures y >= 0\n  ensures y == x || y == -x\n{\n  if x < 0 {\n    return -x;\n  }\n  return x;\n}\n\nmethod Main() {\n  var a := Abs(-42);\n  assert a >= 0;     // checked before the program ever runs\n  print \"The absolute value is \", a, \"\\n\";\n}\n"
+},
+"verifyfn_double": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "function Double(x: int): int {\n  x + x\n}\n\nmethod Test() {\n  var d := Double(4);\n  assert d == 8;       // no ensures needed\n}\n"
+},
+"verifyfn_findmax": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "function MaxOf(s: seq<int>): (m: int)\n  requires |s| > 0\n  ensures forall x :: x in s ==> x <= m\n  ensures m in s\n{\n  if |s| == 1 then s[0]\n  else\n    assert s == [s[0]] + s[1..];\n    var rest := MaxOf(s[1..]);\n    if s[0] > rest then s[0] else rest\n}\n"
+},
+"verifyfn_inspec": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "function Double(x: int): int {\n  x + x\n}\n\nmethod Quadruple(x: int) returns (y: int)\n  ensures y == Double(Double(x))\n{\n  y := 4 * x;\n}\n"
+},
+"verifyfn_ledger": {
+"out": "Dafny program verifier finished with 7 verified, 0 errors",
+"rc": 0,
+"src": "type Ledger = seq<nat>\n\nfunction Total(l: Ledger): nat {\n  if |l| == 0 then 0 else l[0] + Total(l[1..])\n}\n\nlemma TotalAfterUpdate(l: Ledger, i: nat, v: nat)\n  requires i < |l|\n  ensures Total(l[i := v]) == Total(l) - l[i] + v\n{\n  if i == 0 {\n    assert l[0 := v][1..] == l[1..];\n  } else {\n    assert l[i := v][1..] == l[1..][i - 1 := v];\n    TotalAfterUpdate(l[1..], i - 1, v);\n  }\n}\n\n//@begin fn\npredicate Allowed(l: Ledger, from: nat, to: nat, amount: nat) {\n  from < |l| && to < |l| && from != to && amount <= l[from]\n}\n\nfunction Transfer(l: Ledger, from: nat, to: nat, amount: nat): Ledger\n  requires Allowed(l, from, to, amount)\n{\n  l[from := l[from] - amount][to := l[to] + amount]\n}\n\nlemma TransferKeepsTotal(l: Ledger, from: nat, to: nat, amount: nat)\n  requires Allowed(l, from, to, amount)\n  ensures Total(Transfer(l, from, to, amount)) == Total(l)\n{\n  var step := l[from := l[from] - amount];\n  TotalAfterUpdate(l, from, l[from] - amount);\n  TotalAfterUpdate(step, to, step[to] + amount);\n}\n//@end\n"
+},
+"verifyfn_max": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "function Max(a: int, b: int): int {\n  if a > b then a else b\n}\n\nmethod Test(a: int, b: int) {\n  assert Max(3, 7) == 7;\n  assert Max(a, b) >= a && Max(a, b) >= b;\n}\n"
+},
+"verifyfn_peek": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors",
+"rc": 0,
+"src": "class Box {\n  var items: seq<int>\n\n  constructor () ensures items == [] { items := []; }\n\n  // Looks, and changes nothing\n  function Count(): nat\n    reads this\n  {\n    |items|\n  }\n\n  // Changes something\n  method Add(x: int)\n    modifies this\n    ensures Count() == old(Count()) + 1\n  {\n    items := items + [x];\n  }\n}\n\nmethod Main() {\n  var b := new Box();\n  b.Add(7);\n  assert b.Count() == 1;\n  print b.Count(), \"\\n\";\n}\n"
+},
+"verifyfn_sumby": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "function Sum(n: nat): (total: nat) {\n  if n == 0 then 0 else n + Sum(n - 1)\n} by method {\n  total := 0;\n  var i := 0;\n  while i < n\n    invariant 0 <= i <= n\n    invariant total == Sum(i)\n  {\n    i := i + 1;\n    total := total + i;\n  }\n}\n\nmethod Main() {\n  assert Sum(3) == 6;            // uses the top half\n  print Sum(1_000_000), \"\\n\";    // runs the loop\n}\n"
+},
+"verifyfn_swap": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Swapped(s: seq<int>, i: nat, j: nat): seq<int>\n  requires i < |s| && j < |s|\n{\n  s[i := s[j]][j := s[i]]\n}\n\nmethod Test() {\n  var before := [10, 20, 30];\n  var after := Swapped(before, 0, 2);\n  assert after == [30, 20, 10];\n  assert before == [10, 20, 30];     // still there\n}\n"
+},
+"verifyfn_unfold": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Sum(n: nat): nat {\n  if n == 0 then 0 else n + Sum(n - 1)\n}\n\nmethod Test(n: nat)\n  requires n > 0\n{\n  assert Sum(10) == 55;               // plain numbers: fine\n  assert Sum(n) == n + Sum(n - 1);    // one step: fine\n}\n"
+},
+"verifyfp_arrows": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Twice<A>(f: A -> A, x: A): A {\n  f(f(x))\n}\n\nfunction Compose<A, B, C>(g: B -> C, f: A -> B): A -> C {\n  x => g(f(x))\n}\n\nfunction Add(a: int): int -> int {   // curried: one argument at a time\n  b => a + b\n}\n\n// `-->` is a function that may have a precondition.\n// So the caller has to show that every x is acceptable.\nfunction ApplyAll(f: int --> int, xs: seq<int>): seq<int>\n  requires forall x :: x in xs ==> f.requires(x)\n{\n  if |xs| == 0 then [] else [f(xs[0])] + ApplyAll(f, xs[1..])\n}\n\nmethod Main() {\n  var addTen := Add(10);\n  print Twice(addTen, 1), \"\\n\";\n  print Compose(Add(1), x => x * 2)(5), \"\\n\";\n\n  var invert := x requires x != 0 => 100 / x;\n  print ApplyAll(invert, [4, 5, 10]), \"\\n\";\n}\n"
+},
+"verifyfp_fib": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors",
+"rc": 0,
+"src": "function Fib(n: nat): nat {\n  if n < 2 then n else Fib(n - 1) + Fib(n - 2)\n}\n\n// a and b are two neighbours in the sequence.\n// Each step moves both one place along.\nfunction {:tailrecursion} FibGo(n: nat, a: nat, b: nat): nat {\n  if n == 0 then a else FibGo(n - 1, b, a + b)\n}\n\n// Start at place k, take n steps, and you are at k + n\nlemma FibGoIsRight(n: nat, k: nat)\n  ensures FibGo(n, Fib(k), Fib(k + 1)) == Fib(k + n)\n{\n  if n > 0 {\n    FibGoIsRight(n - 1, k + 1);\n  }\n}\n\nfunction FastFib(n: nat): nat\n  ensures FastFib(n) == Fib(n)\n{\n  FibGoIsRight(n, 0);\n  FibGo(n, 0, 1)\n}\n\nmethod Main() {\n  print FastFib(90), \"\\n\";\n}\n"
+},
+"verifyfp_fibstream": {
+"out": "Dafny program verifier finished with 7 verified, 0 errors",
+"rc": 0,
+"src": "codatatype Stream<T> = More(head: T, tail: Stream<T>)\n\n// Every Fibonacci number, one after another, for ever\nfunction Fibonacci(current: nat, next: nat): Stream<nat> {\n  More(current, Fibonacci(next, current + next))\n}\n\nfunction Take<T>(n: nat, s: Stream<T>): seq<T> {\n  if n == 0 then [] else [s.head] + Take(n - 1, s.tail)\n}\n\nfunction Nth<T>(n: nat, s: Stream<T>): T {\n  if n == 0 then s.head else Nth(n - 1, s.tail)\n}\n\n// The textbook definition, to compare against\nfunction Fib(n: nat): nat {\n  if n < 2 then n else Fib(n - 1) + Fib(n - 2)\n}\n\n// Element number n of the stream really is Fib(n)\nlemma StreamIsFib(n: nat, k: nat)\n  ensures Nth(n, Fibonacci(Fib(k), Fib(k + 1))) == Fib(k + n)\n{\n  if n > 0 {\n    StreamIsFib(n - 1, k + 1);\n  }\n}\n\nmethod Main() {\n  print Take(10, Fibonacci(0, 1)), \"\\n\";\n  print Nth(90, Fibonacci(0, 1)), \"\\n\";\n}\n"
+},
+"verifyfp_hof": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors",
+"rc": 0,
+"src": "datatype List<T> = Nil | Cons(head: T, tail: List<T>)\n\nfunction Map<A, B>(f: A -> B, xs: List<A>): List<B> {\n  match xs\n  case Nil => Nil\n  case Cons(x, rest) => Cons(f(x), Map(f, rest))\n}\n\nfunction Filter<A>(keep: A -> bool, xs: List<A>): List<A> {\n  match xs\n  case Nil => Nil\n  case Cons(x, rest) =>\n    if keep(x) then Cons(x, Filter(keep, rest))\n    else Filter(keep, rest)\n}\n\nfunction FoldRight<A, B>(f: (A, B) -> B, start: B, xs: List<A>): B {\n  match xs\n  case Nil => start\n  case Cons(x, rest) => f(x, FoldRight(f, start, rest))\n}\n\n// Two passes over the list equal one pass\nlemma MapFusion<A, B, C>(f: A -> B, g: B -> C, xs: List<A>)\n  ensures Map(g, Map(f, xs)) == Map(x => g(f(x)), xs)\n{\n}\n\n// Filtering early or late gives the same result\nlemma FilterMap<A, B>(f: A -> B, keep: B -> bool, xs: List<A>)\n  ensures Filter(keep, Map(f, xs))\n       == Map(f, Filter(x => keep(f(x)), xs))\n{\n  match xs\n  case Nil =>\n  case Cons(x, rest) => FilterMap(f, keep, rest);\n}\n\nmethod Main() {\n  var xs := Cons(1, Cons(2, Cons(3, Cons(4, Nil))));\n  var total := FoldRight((x, sum) => x + sum, 0,\n                 Map(x => x * x, Filter(x => x % 2 == 0, xs)));\n  print total, \"\\n\";\n}\n"
+},
+"verifyfp_monad": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "datatype Option<T> = None | Some(value: T)\n\nfunction Bind<A, B>(o: Option<A>, next: A -> Option<B>): Option<B> {\n  match o\n  case None => None\n  case Some(x) => next(x)\n}\n\nlemma LeftIdentity<A, B>(x: A, f: A -> Option<B>)\n  ensures Bind(Some(x), f) == f(x)\n{}\n\nlemma RightIdentity<A>(o: Option<A>)\n  ensures Bind(o, x => Some(x)) == o\n{}\n\nlemma Associativity<A, B, C>(o: Option<A>, f: A -> Option<B>,\n                             g: B -> Option<C>)\n  ensures Bind(Bind(o, f), g) == Bind(o, x => Bind(f(x), g))\n{}\n"
+},
+"verifyfp_monoid": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "ghost predicate Associative<T(!new)>(op: (T, T) -> T) {\n  forall x, y, z :: op(op(x, y), z) == op(x, op(y, z))\n}\n\nghost predicate Unit<T(!new)>(op: (T, T) -> T, e: T) {\n  forall x :: op(e, x) == x && op(x, e) == x\n}\n\nfunction Fold<T>(op: (T, T) -> T, e: T, xs: seq<T>): T {\n  if |xs| == 0 then e else op(xs[0], Fold(op, e, xs[1..]))\n}\n\n// Cut the work anywhere, fold the pieces, combine the answers\nlemma FoldSplits<T(!new)>(op: (T, T) -> T, e: T,\n                          a: seq<T>, b: seq<T>)\n  requires Associative(op) && Unit(op, e)\n  ensures Fold(op, e, a + b) == op(Fold(op, e, a), Fold(op, e, b))\n{\n  if |a| == 0 {\n    assert a + b == b;\n  } else {\n    assert (a + b)[1..] == a[1..] + b;\n    FoldSplits(op, e, a[1..], b);\n  }\n}\n"
+},
+"verifyfp_pipeline": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "module Shop {\n  import Std.Collections.Seq\n\n  datatype Status = Open | Paid | Refunded\n  datatype Order = Order(id: nat, cents: int, status: Status)\n\n  function Revenue(orders: seq<Order>): int {\n    var paid := Seq.Filter((o: Order) => o.status.Paid?, orders);\n    var amounts := Seq.Map((o: Order) => o.cents, paid);\n    Seq.FoldLeft((sum, c) => sum + c, 0, amounts)\n  }\n\n  method Main() {\n    var orders := [Order(1, 25_00, Paid), Order(2, 90_00, Open),\n                   Order(3, 17_50, Paid), Order(4, 60_00, Refunded)];\n    print Revenue(orders), \"\\n\";\n  }\n}\n"
+},
+"verifyfp_predicates": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "function Both<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) && q(x)\n}\n\nfunction Either<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) || q(x)\n}\n\nfunction Not<A>(p: A -> bool): A -> bool {\n  x => !p(x)\n}\n\nfunction Keep<A>(p: A -> bool, xs: seq<A>): seq<A> {\n  if |xs| == 0 then []\n  else if p(xs[0]) then [xs[0]] + Keep(p, xs[1..])\n  else Keep(p, xs[1..])\n}\n\n// Two filters in a row equal one combined filter\nlemma KeepTwice<A>(p: A -> bool, q: A -> bool, xs: seq<A>)\n  ensures Keep(p, Keep(q, xs))\n       == Keep(Both(p, q), xs)\n{\n  if |xs| > 0 {\n    KeepTwice(p, q, xs[1..]);\n    if q(xs[0]) {\n      var rest := Keep(q, xs[1..]);\n      assert ([xs[0]] + rest)[1..] == rest;\n    }\n  }\n}\n\nmethod Main() {\n  var even := x => x % 2 == 0;\n  var big := x => x > 10;\n  var nums := [4, 11, 12, 7, 20];\n  print Keep(Both(even, big), nums), \"\\n\";\n  print Keep(Either(Not(even), big), nums), \"\\n\";\n}\n"
+},
+"verifyfp_set": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors",
+"rc": 0,
+"src": "datatype Tree = Leaf | Node(left: Tree, key: int, right: Tree)\n\n// The meaning of a tree: the set of keys inside it\nfunction Keys(t: Tree): set<int> {\n  match t\n  case Leaf => {}\n  case Node(l, k, r) => Keys(l) + {k} + Keys(r)\n}\n\npredicate Ordered(t: Tree) {\n  match t\n  case Leaf => true\n  case Node(l, k, r) =>\n    Ordered(l) && Ordered(r) &&\n    (forall x :: x in Keys(l) ==> x < k) &&\n    (forall x :: x in Keys(r) ==> x > k)\n}\n\nfunction Insert(t: Tree, x: int): (t': Tree)\n  requires Ordered(t)\n  ensures Ordered(t')\n  ensures Keys(t') == Keys(t) + {x}\n{\n  match t\n  case Leaf => Node(Leaf, x, Leaf)\n  case Node(l, k, r) =>\n    if x < k then Node(Insert(l, x), k, r)\n    else if x > k then Node(l, k, Insert(r, x))\n    else t\n}\n\nfunction Has(t: Tree, x: int): (found: bool)\n  requires Ordered(t)\n  ensures found <==> x in Keys(t)\n{\n  match t\n  case Leaf => false\n  case Node(l, k, r) =>\n    if x < k then Has(l, x)\n    else if x > k then Has(r, x)\n    else true\n}\n\nmethod Main() {\n  var before := Insert(Insert(Insert(Leaf, 5), 3), 8);\n  var after := Insert(before, 7);\n  print Has(before, 7), \" \", Has(after, 7), \"\\n\";\n}\n"
+},
+"verifyfp_stream": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "codatatype Stream<T> = More(head: T, tail: Stream<T>)\n\nfunction From(n: int): Stream<int> {\n  More(n, From(n + 1))              // never ends, and that's fine\n}\n\nfunction Map<A, B>(f: A -> B, s: Stream<A>): Stream<B> {\n  More(f(s.head), Map(f, s.tail))\n}\n\nfunction Take<T>(n: nat, s: Stream<T>): seq<T> {\n  if n == 0 then [] else [s.head] + Take(n - 1, s.tail)\n}\n\n// A fact about two endless streams\ngreatest lemma AddOne(n: int)\n  ensures Map(x => x + 1, From(n)) == From(n + 1)\n{\n  AddOne(n + 1);\n}\n\nmethod Main() {\n  print Take(6, Map(x => x * x, From(1))), \"\\n\";\n}\n"
+},
+"verifyfp_tail": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "datatype List<T> = Nil | Cons(head: T, tail: List<T>)\n\n// The comparison happens after the recursive call,\n// so every call has to wait on the stack\nfunction Biggest(xs: List<nat>): nat {\n  match xs\n  case Nil => 0\n  case Cons(x, rest) =>\n    var m := Biggest(rest);\n    if x > m then x else m\n}\n\n// Here the recursive call is the last thing to do\nfunction {:tailrecursion} BiggestFrom(best: nat, xs: List<nat>): nat\n  // `best` may grow, the list shrinks\n  decreases xs\n{\n  match xs\n  case Nil => best\n  case Cons(x, rest) =>\n    BiggestFrom(if x > best then x else best, rest)\n}\n\nlemma SameBiggest(best: nat, xs: List<nat>)\n  ensures BiggestFrom(best, xs)\n       == if best > Biggest(xs) then best\n          else Biggest(xs)\n  decreases xs\n{\n  match xs\n  case Nil =>\n  case Cons(x, rest) =>\n    SameBiggest(if x > best then x else best, rest);\n}\n"
+},
+"verifyfp_worker": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors",
+"rc": 0,
+"src": "// The definition: clear and simple\nfunction Factorial(n: nat): nat {\n  if n == 0 then 1 else n * Factorial(n - 1)\n}\n\n// The worker: `acc` carries the answer so far\nfunction {:tailrecursion} Go(n: nat, acc: nat): nat {\n  if n == 0 then acc else Go(n - 1, acc * n)\n}\n\n// The wrapper: callers never see `acc`\nfunction FastFactorial(n: nat): nat {\n  Go(n, 1)\n}\n\n// What the worker does for ANY acc, not only for 1\nlemma GoIsRight(n: nat, acc: nat)\n  ensures Go(n, acc) == acc * Factorial(n)\n{\n  if n > 0 {\n    GoIsRight(n - 1, acc * n);\n  }\n}\n\nlemma SameAnswer(n: nat)\n  ensures FastFactorial(n) == Factorial(n)\n{\n  GoIsRight(n, 1);\n}\n\nmethod Main() {\n  print FastFactorial(20), \"\\n\";\n}\n"
+},
+"verifygauss": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "function Sum(n: nat): nat {\n  if n == 0 then 0 else n + Sum(n - 1)\n}\n\nlemma Gauss(n: nat)\n  ensures Sum(n) == n * (n + 1) / 2\n{\n  if n == 0 {\n    // Base case: Sum(0) == 0. Nothing to add.\n  } else {\n    // Step: assume it for n - 1 by calling the lemma\n    Gauss(n - 1);\n  }\n}\n"
+},
+"verifygauss_calc": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Sum(n: nat): nat {\n  if n == 0 then 0 else n + Sum(n - 1)\n}\n\nlemma Gauss(n: nat)\n  ensures 2 * Sum(n) == n * (n + 1)\n{\n  if n > 0 {\n    calc {\n      2 * Sum(n);\n    ==  // unfold the definition\n      2 * (n + Sum(n - 1));\n    ==\n      2 * n + 2 * Sum(n - 1);\n    == { Gauss(n - 1); }   // the induction hypothesis\n      2 * n + (n - 1) * n;\n    ==\n      n * (n + 1);\n    }\n  }\n}\n"
+},
+"verifygood_modifies": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Zero(a: array<int>)\n  requires a.Length > 0\n  modifies a\n{\n  a[0] := 0;\n}\n"
+},
+"verifygood_opaque": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Double(x: int) returns (y: int)\n  ensures y == x + x\n{\n  y := x + x;\n}\n\nmethod Test() {\n  var d := Double(4);\n  assert d == 8;\n}\n"
+},
+"verifygood_requires": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Average(total: int, count: int) returns (avg: int)\n  requires count > 0\n{\n  avg := total / count;\n}\n\nmethod Report(scores: seq<int>) {\n  if |scores| == 0 {\n    print \"nothing to average\";\n    return;\n  }\n  var avg := Average(100, |scores|);\n  print avg;\n}\n"
+},
+"verifygood_slice": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Total(s: seq<int>) returns (t: multiset<int>)\n  ensures t == multiset(s)\n{\n  t := multiset{};\n  for i := 0 to |s|\n    invariant t == multiset(s[..i])\n  {\n    assert s[..i + 1] == s[..i] + [s[i]];\n    t := t + multiset{s[i]};\n  }\n  assert s[..|s|] == s;\n}\n"
+},
+"verifygood_subset": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "type Percent = x: int | 0 <= x <= 100\n\nmethod Charge(p: Percent) returns (q: Percent) {\n  q := if p < 100 then p + 1 else 100;\n}\n"
+},
+"verifygood_term": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Climb(target: nat) {\n  var n := 0;\n  while n < target\n    decreases target - n\n  {\n    n := n + 2;\n  }\n}\n"
+},
+"verifygood_vote": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method CanVote(age: nat) returns (ok: bool)\n  ensures ok <==> age >= 18\n{\n  return age >= 18;\n}\n"
+},
+"verifygoodmax": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Max(a: int, b: int) returns (m: int)\n  ensures m >= a && m >= b     // at least as big as both\n  ensures m == a || m == b     // and it is one of them\n{\n  m := if a > b then a else b;\n}\n"
+},
+"verifyhello": {
+"out": "Dafny program verifier finished with 0 verified, 0 errors",
+"rc": 0,
+"src": "method Main() {\n  print \"Hello, Dafny!\\n\";\n}\n"
+},
+"verifylambda": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Map<A, B>(f: A -> B, s: seq<A>): seq<B> {\n  seq(|s|, i requires 0 <= i < |s| => f(s[i]))\n}\n\nlemma MapFusion<A, B, C>(f: A -> B, g: B -> C, s: seq<A>)\n  ensures Map(g, Map(f, s)) == Map(x => g(f(x)), s)\n{\n}\n\nmethod Main() {\n  print Map((x: int) => x * 10, [1, 2, 3]), \"\\n\";\n}\n"
+},
+"verifyleap": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "predicate LeapYear(y: int) {\n  y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)\n}\n\nmethod DaysInYear(y: int) returns (days: int)\n  ensures LeapYear(y) <==> days == 366\n  ensures days == 365 || days == 366\n{\n  if LeapYear(y) {        // the rule, used while running\n    return 366;\n  }\n  return 365;\n}\n\nmethod Check() {\n  assert LeapYear(2000);  // the rule, tried out\n  assert LeapYear(2028);\n  assert !LeapYear(2100);\n}\n"
+},
+"verifymodules": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "module Temperature {\n  export\n    provides Celsius, FromInt, ToInt, Warmer\n\n  type Celsius = x: int | x >= -273 witness 0\n\n  function FromInt(x: int): Celsius\n    requires x >= -273\n  { x }\n\n  function ToInt(c: Celsius): int { c }\n\n  function Warmer(c: Celsius): (r: Celsius)\n    ensures ToInt(r) == ToInt(c) + 1\n  { c + 1 }\n}\n\nmodule App {\n  import T = Temperature\n\n  method Main() {\n    var c := T.FromInt(20);\n    var d := T.Warmer(c);\n    assert T.ToInt(d) == T.ToInt(c) + 1;\n    print T.ToInt(d), \"\\n\";\n  }\n}\n"
+},
+"verifynumbers": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Numbers() {\n  // int has no upper limit, so it never overflows\n  var big := 1_000_000_000_000_000_000_000;\n  assert big + 1 > big;\n\n  // nat is int without the negatives\n  var n: nat := 7;\n\n  // Division rounds so that the remainder is never negative\n  assert  7 / 2 ==  3 &&  7 % 2 == 1;\n  assert -7 / 2 == -4 && -7 % 2 == 1;\n\n  // real is exact: no floating-point surprises\n  assert 0.1 + 0.2 == 0.3;\n\n  // Comparisons chain, like in maths\n  assert 0 <= n < 10;\n\n  // Implication: \"if left then right\"\n  assert n > 5 ==> n > 3;\n}\n"
+},
+"verifyopaque": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "opaque function Score(x: int): int {\n  x * x * x + 7 * x + 1\n}\n\nmethod Demo() {\n  var y := Score(2);\n  assert y == 23 by {\n    reveal Score();  // look inside only here\n  }\n}\n"
+},
+"verifyoption": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "datatype Option<T> = None | Some(value: T)\n\nfunction Find(s: seq<int>, x: int): (r: Option<nat>)\n  ensures r.Some? ==> r.value < |s| && s[r.value] == x\n  ensures r.None? ==> x !in s\n{\n  if |s| == 0 then None\n  else if s[|s| - 1] == x then Some(|s| - 1)\n  else Find(s[..|s| - 1], x)\n}\n"
+},
+"verifyp_bucket": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors",
+"rc": 0,
+"src": "class RateLimiter {\n  const capacity: nat          // biggest burst we allow\n  const rate: nat              // tokens added per second\n  var tokens: nat\n  var lastSeen: nat            // clock reading, in seconds\n\n  ghost const start: nat\n  ghost var granted: nat       // everything ever handed out\n\n  ghost predicate Valid()\n    reads this\n  {\n    tokens <= capacity && start <= lastSeen &&\n    granted + tokens <= capacity + rate * (lastSeen - start)\n  }\n\n  constructor (capacity: nat, rate: nat, now: nat)\n    ensures Valid() && granted == 0\n    ensures this.capacity == capacity && this.rate == rate\n    ensures start == now && lastSeen == now\n  {\n    this.capacity := capacity;\n    this.rate := rate;\n    tokens := capacity;\n    lastSeen := now;\n    start := now;\n    granted := 0;\n  }\n\n  method Allow(now: nat, cost: nat) returns (ok: bool)\n    requires Valid() && lastSeen <= now\n    modifies this\n    ensures Valid() && lastSeen == now\n    ensures granted == old(granted) + if ok then cost else 0\n    // the promise you would put in the API docs:\n    ensures granted <= capacity + rate * (now - start)\n  {\n    var refill := rate * (now - lastSeen);\n    assert rate * (now - start)\n        == rate * (lastSeen - start) + refill;\n    tokens := if tokens + refill < capacity\n              then tokens + refill else capacity;\n    lastSeen := now;\n    ok := cost <= tokens;\n    if ok {\n      tokens := tokens - cost;\n      granted := granted + cost;\n    }\n  }\n}\n\nmethod Main() {\n  var limiter := new RateLimiter(3, 1, 0);   // burst 3, then 1/s\n  var times := [0, 0, 0, 0, 2, 2, 2];\n  for i := 0 to |times|\n    invariant limiter.Valid()\n    invariant limiter.lastSeen == if i == 0 then 0 else times[i - 1]\n  {\n    var ok := limiter.Allow(times[i], 1);\n    print \"t=\", times[i], if ok then \" ok\\n\" else \" wait\\n\";\n  }\n}\n"
+},
+"verifyp_compiler": {
+"out": "Dafny program verifier finished with 10 verified, 0 errors",
+"rc": 0,
+"src": "//@begin expr\ndatatype Expr =\n  | Num(n: int)\n  | Var(name: string)\n  | Add(l: Expr, r: Expr)\n  | Mul(l: Expr, r: Expr)\n\ntype Env = string -> int\n\nfunction Eval(e: Expr, env: Env): int {\n  match e\n  case Num(n) => n\n  case Var(x) => env(x)\n  case Add(l, r) => Eval(l, env) + Eval(r, env)\n  case Mul(l, r) => Eval(l, env) * Eval(r, env)\n}\n//@end\n\n//@begin opt\nfunction Optimize(e: Expr): Expr {\n  match e\n  case Num(_) => e\n  case Var(_) => e\n  case Add(l, r) =>\n    var l', r' := Optimize(l), Optimize(r);\n    if l' == Num(0) then r'                       // 0 + x = x\n    else if r' == Num(0) then l'                  // x + 0 = x\n    else if l'.Num? && r'.Num? then Num(l'.n + r'.n)\n    else Add(l', r')\n  case Mul(l, r) =>\n    var l', r' := Optimize(l), Optimize(r);\n    if l' == Num(0) || r' == Num(0) then Num(0)   // 0 * x = 0\n    else if l' == Num(1) then r'                  // 1 * x = x\n    else if r' == Num(1) then l'                  // x * 1 = x\n    else if l'.Num? && r'.Num? then Num(l'.n * r'.n)\n    else Mul(l', r')\n}\n\nlemma OptimizeIsSafe(e: Expr, env: Env)\n  ensures Eval(Optimize(e), env) == Eval(e, env)\n{\n  // Induction over the tree, and Dafny finds it alone\n}\n//@end\n\n//@begin vm\ndatatype Instr = Push(n: int) | Load(name: string) | Plus | Times\n\nfunction Compile(e: Expr): seq<Instr> {\n  match e\n  case Num(n) => [Push(n)]\n  case Var(x) => [Load(x)]\n  case Add(l, r) => Compile(l) + Compile(r) + [Plus]\n  case Mul(l, r) => Compile(l) + Compile(r) + [Times]\n}\n\nfunction Step(i: Instr, st: seq<int>, env: Env): seq<int> {\n  match i\n  case Push(n) => [n] + st\n  case Load(x) => [env(x)] + st\n  case Plus => if |st| < 2 then [] else [st[1] + st[0]] + st[2..]\n  case Times => if |st| < 2 then [] else [st[1] * st[0]] + st[2..]\n}\n\nfunction Run(code: seq<Instr>, st: seq<int>, env: Env): seq<int> {\n  if |code| == 0 then st\n  else Run(code[1..], Step(code[0], st, env), env)\n}\n//@end\n\n//@begin correct\nlemma RunConcat(a: seq<Instr>, b: seq<Instr>, st: seq<int>, env: Env)\n  ensures Run(a + b, st, env) == Run(b, Run(a, st, env), env)\n{\n  if |a| == 0 {\n    assert a + b == b;\n  } else {\n    assert (a + b)[1..] == a[1..] + b;\n    RunConcat(a[1..], b, Step(a[0], st, env), env);\n  }\n}\n\n// Running the compiled code leaves the right answer on the stack\nlemma CompilerIsCorrect(e: Expr, st: seq<int>, env: Env)\n  ensures Run(Compile(e), st, env) == [Eval(e, env)] + st\n  decreases e, 1\n{\n  match e\n  case Num(_) =>\n  case Var(_) =>\n  case Add(_, _) => TwoThenOp(e, Plus, st, env);\n  case Mul(_, _) => TwoThenOp(e, Times, st, env);\n}\n\nlemma TwoThenOp(e: Expr, op: Instr, st: seq<int>, env: Env)\n  requires e.Add? || e.Mul?\n  ensures Run(Compile(e.l) + Compile(e.r) + [op], st, env)\n       == Step(op, [Eval(e.r, env), Eval(e.l, env)] + st, env)\n  decreases e, 0\n{\n  RunConcat(Compile(e.l) + Compile(e.r), [op], st, env);\n  RunConcat(Compile(e.l), Compile(e.r), st, env);\n  CompilerIsCorrect(e.l, st, env);\n  CompilerIsCorrect(e.r, [Eval(e.l, env)] + st, env);\n  assert [Eval(e.r, env)] + ([Eval(e.l, env)] + st)\n      == [Eval(e.r, env), Eval(e.l, env)] + st;\n}\n//@end\n\n//@begin main\nmethod Main() {\n  // (x * 1) + (2 * 3)\n  var e := Add(Mul(Var(\"x\"), Num(1)), Mul(Num(2), Num(3)));\n  var env := name => if name == \"x\" then 36 else 0;\n  var small := Optimize(e);\n  print small, \"\\n\";\n  print Compile(small), \"\\n\";\n  print Run(Compile(small), [], env), \"\\n\";\n}\n//@end\n"
+},
+"verifyp_config": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors",
+"rc": 0,
+"src": "module Config {\n  import opened Std.Wrappers\n  import Std.Collections.Seq\n  import Std.Collections.Map\n  import Std.Strings\n  import Std.FileIO\n\n  type Port = x: int | 1 <= x <= 65535 witness 80\n\n  datatype Settings = Settings(host: string, port: Port)\n\n  // \"key=value\" lines; blank lines and # comments are skipped\n  function ParseLine(m: map<string, string>, line: string)\n    : Result<map<string, string>, string>\n  {\n    if line == \"\" || line[0] == '#' then Success(m)\n    else\n      var kv :- Seq.SplitOnceOption(line, '=')\n                  .ToResult(\"no '=' in: \" + line);\n      Success(m[kv.0 := kv.1])\n  }\n\n  function ParseLines(m: map<string, string>, lines: seq<string>)\n    : Result<map<string, string>, string>\n    decreases |lines|\n  {\n    if |lines| == 0 then Success(m)\n    else\n      var m' :- ParseLine(m, lines[0]);\n      ParseLines(m', lines[1..])\n  }\n\n  function ParsePort(s: string): (r: Result<Port, string>)\n    ensures r.Failure? ==> |r.error| > 0\n  {\n    if s == \"\" || exists c | c in s :: !('0' <= c <= '9') then\n      Failure(\"port is not a number: \" + s)\n    else if |s| > 5 then\n      Failure(\"port has too many digits: \" + s)\n    else\n      assert forall c | c in s :: '0' <= c <= '9';\n      var n := Strings.ToNat(s);\n      if 1 <= n <= 65535 then Success(n)\n      else Failure(\"port out of range: \" + s)\n  }\n\n  function Parse(text: string): Result<Settings, string> {\n    var m :- ParseLines(map[], Seq.Split(text, '\\n'));\n    var host :- Map.Get(m, \"host\").ToResult(\"missing key: host\");\n    var port :- Map.Get(m, \"port\").ToResult(\"missing key: port\");\n    var p :- ParsePort(port);\n    Success(Settings(host, p))\n  }\n\n  method Main(args: seq<string>) {\n    if |args| < 2 {\n      print \"usage: config <file>\\n\";\n      return;\n    }\n    var text := FileIO.ReadUTF8FromFile(args[1]);\n    if text.Failure? {\n      print \"cannot read file\\n\";\n      return;\n    }\n    match Parse(text.value)\n    case Success(s) =>\n      print \"will listen on \", s.host, \":\", s.port, \"\\n\";\n    case Failure(e) =>\n      print \"bad config: \", e, \"\\n\";\n  }\n}\n"
+},
+"verifyp_ledger": {
+"out": "Dafny program verifier finished with 6 verified, 0 errors",
+"rc": 0,
+"src": "type Ledger = seq<nat>          // balance in cents, by account number\n\ndatatype Outcome = Done(ledger: Ledger) | Refused(why: string)\n\nfunction Total(l: Ledger): nat {\n  if |l| == 0 then 0 else l[0] + Total(l[1..])\n}\n\n// Changing one balance changes the total by exactly that much\nlemma TotalAfterUpdate(l: Ledger, i: nat, v: nat)\n  requires i < |l|\n  ensures Total(l[i := v]) == Total(l) - l[i] + v\n{\n  if i == 0 {\n    assert l[0 := v][1..] == l[1..];\n  } else {\n    assert l[i := v][1..] == l[1..][i - 1 := v];\n    TotalAfterUpdate(l[1..], i - 1, v);\n  }\n}\n\nmethod Transfer(l: Ledger, from: nat, to: nat, amount: nat)\n  returns (res: Outcome)\n  ensures res.Done? ==> Total(res.ledger) == Total(l)\n  ensures res.Done? ==> |res.ledger| == |l|\n  ensures res.Done? <==>\n    from < |l| && to < |l| && from != to && amount <= l[from]\n{\n  if from >= |l| || to >= |l| { return Refused(\"no such account\"); }\n  if from == to { return Refused(\"same account\"); }\n  if amount > l[from] { return Refused(\"not enough money\"); }\n\n  var step := l[from := l[from] - amount];\n  TotalAfterUpdate(l, from, l[from] - amount);\n  TotalAfterUpdate(step, to, step[to] + amount);\n  return Done(step[to := step[to] + amount]);\n}\n\nmethod Main() {\n  var bank := [100_00, 20_00, 0];\n  var a := Transfer(bank, 0, 2, 30_00);\n  print a, \"\\n\";\n  var b := Transfer(bank, 1, 0, 50_00);\n  print b, \"\\n\";\n}\n"
+},
+"verifyp_lock": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "type Client = nat\ndatatype State = State(free: bool, holders: set<Client>)\n\n// How the system may start, and how it may move\npredicate Init(s: State) {\n  s.free && s.holders == {}\n}\n\npredicate Acquire(s: State, s': State, c: Client) {\n  s.free && s' == State(false, s.holders + {c})\n}\n\npredicate Release(s: State, s': State, c: Client) {\n  c in s.holders && s' == State(true, s.holders - {c})\n}\n\nghost predicate Next(s: State, s': State) {\n  exists c :: Acquire(s, s', c) || Release(s, s', c)\n}\n\n// What we care about: never two holders at once\nghost predicate Safe(s: State) {\n  forall a, b :: a in s.holders && b in s.holders ==> a == b\n}\n\n// A stronger fact that every step preserves\nghost predicate Inv(s: State) {\n  Safe(s) && (s.free ==> s.holders == {})\n}\n\nlemma InvIsPreserved(s: State, s': State)\n  requires Inv(s) && Next(s, s')\n  ensures Inv(s')\n{\n}\n\n// So every state of every possible run is safe\nlemma AlwaysSafe(run: seq<State>, n: nat)\n  requires n < |run|\n  requires Init(run[0])\n  requires forall i :: 0 <= i < |run| - 1 ==> Next(run[i], run[i + 1])\n  ensures Inv(run[n])\n{\n  if n > 0 {\n    AlwaysSafe(run, n - 1);\n    InvIsPreserved(run[n - 1], run[n]);\n  }\n}\n"
+},
+"verifyp_policy": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors",
+"rc": 0,
+"src": "datatype Role = Viewer | Editor | Admin\n\ndatatype User = User(name: string, role: Role, suspended: bool)\n\ndatatype Doc = Doc(owner: string, locked: bool, isPublic: bool)\n\npredicate Owns(u: User, d: Doc) {\n  u.name == d.owner\n}\n\npredicate CanRead(u: User, d: Doc) {\n  !u.suspended &&\n  (d.isPublic || Owns(u, d) || !u.role.Viewer?)\n}\n\npredicate CanEdit(u: User, d: Doc) {\n  !u.suspended &&\n  (Owns(u, d) || !u.role.Viewer?) &&\n  (d.locked ==> u.role.Admin?)\n}\n\npredicate CanDelete(u: User, d: Doc) {\n  CanEdit(u, d) && (Owns(u, d) || u.role.Admin?)\n}\n\n// Each permission includes the smaller ones\nlemma PermissionsNest(u: User, d: Doc)\n  ensures CanDelete(u, d) ==> CanEdit(u, d)\n  ensures CanEdit(u, d) ==> CanRead(u, d)\n{\n}\n\nlemma SuspendedMeansOut(u: User, d: Doc)\n  requires u.suspended\n  ensures !CanRead(u, d)\n  ensures !CanEdit(u, d)\n  ensures !CanDelete(u, d)\n{\n}\n\nlemma LockedIsForAdmins(u: User, d: Doc)\n  requires d.locked && CanEdit(u, d)\n  ensures u.role.Admin?\n{\n}\n\nmethod Delete(u: User, d: Doc) returns (ok: bool)\n  ensures ok <==> CanDelete(u, d)\n{\n  ok := CanDelete(u, d);   // the same rule, running\n}\n\nmethod Main() {\n  var plan := Doc(\"Ana\", false, true);\n  var ana := User(\"Ana\", Viewer, false);\n  var leo := User(\"Leo\", Editor, false);\n  var a := Delete(ana, plan);\n  var b := Delete(leo, plan);\n  print \"Ana: \", a, \", Leo: \", b, \"\\n\";\n}\n"
+},
+"verifyp_rle": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "datatype Run = Run(ch: char, count: nat)\n\nfunction Expand(r: Run): string {\n  seq(r.count, _ => r.ch)\n}\n\nfunction Decode(runs: seq<Run>): string {\n  if |runs| == 0 then \"\"\n  else Expand(runs[0]) + Decode(runs[1..])\n}\n\nmethod Encode(s: string) returns (runs: seq<Run>)\n  ensures Decode(runs) == s            // the round trip is lossless\n  ensures |runs| <= |s|                // and never longer than the input\n{\n  runs := [];\n  var i := |s|;\n  while i > 0                          // walk from right to left\n    invariant 0 <= i <= |s|\n    invariant Decode(runs) == s[i..]\n    invariant |runs| <= |s| - i\n  {\n    i := i - 1;\n    if |runs| > 0 && runs[0].ch == s[i] {\n      var bigger := Run(s[i], runs[0].count + 1);\n      assert Expand(bigger) == [s[i]] + Expand(runs[0]);\n      runs := [bigger] + runs[1..];\n    } else {\n      assert Expand(Run(s[i], 1)) == [s[i]];\n      runs := [Run(s[i], 1)] + runs;\n    }\n    assert s[i..] == [s[i]] + s[i + 1..];\n  }\n}\n\nmethod Main() {\n  var runs := Encode(\"wwwwbbbw\");\n  for i := 0 to |runs| {\n    print [runs[i].ch], runs[i].count, \" \";\n  }\n  print \"-> \", Decode(runs), \"\\n\";\n}\n"
+},
+"verifyp_rooms": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "datatype Booking = Booking(start: nat, end: nat, who: string)\n\npredicate Clash(a: Booking, b: Booking) {\n  a.start < b.end && b.start < a.end\n}\n\npredicate NoDoubleBooking(day: seq<Booking>) {\n  forall i, j :: 0 <= i < j < |day| ==> !Clash(day[i], day[j])\n}\n\nmethod Book(day: seq<Booking>, b: Booking)\n  returns (ok: bool, newDay: seq<Booking>)\n  requires NoDoubleBooking(day)\n  requires b.start < b.end\n  ensures NoDoubleBooking(newDay)\n  // we say no only when there is a real clash\n  ensures ok <==> forall x :: x in day ==> !Clash(x, b)\n  ensures newDay == if ok then day + [b] else day\n{\n  for i := 0 to |day|\n    invariant forall k :: 0 <= k < i ==> !Clash(day[k], b)\n  {\n    if Clash(day[i], b) {\n      return false, day;\n    }\n  }\n  return true, day + [b];\n}\n\nmethod Main() {\n  var day: seq<Booking> := [];\n  var wishes := [Booking(9, 10, \"Ana\"), Booking(11, 13, \"Leo\"),\n                 Booking(12, 14, \"Zoe\"), Booking(10, 11, \"Max\")];\n  for i := 0 to |wishes|\n    invariant NoDoubleBooking(day)\n  {\n    var ok;\n    ok, day := Book(day, wishes[i]);\n    print wishes[i].who, if ok then \": booked\\n\" else \": clash\\n\";\n  }\n}\n"
+},
+"verifyp_sort": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "predicate Sorted(s: seq<int>) {\n  forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j]\n}\n\nmethod MergeSort(s: seq<int>) returns (r: seq<int>)\n  ensures Sorted(r)                       // it is in order\n  ensures multiset(r) == multiset(s)      // nothing lost or invented\n  decreases |s|\n{\n  if |s| <= 1 { return s; }\n  var mid := |s| / 2;\n  assert s == s[..mid] + s[mid..];\n  var left := MergeSort(s[..mid]);\n  var right := MergeSort(s[mid..]);\n  r := Merge(left, right);\n}\n\nmethod Merge(a: seq<int>, b: seq<int>) returns (r: seq<int>)\n  requires Sorted(a) && Sorted(b)\n  ensures Sorted(r)\n  ensures multiset(r) == multiset(a) + multiset(b)\n{\n  r := [];\n  var i, j := 0, 0;\n  while i < |a| || j < |b|\n    invariant 0 <= i <= |a| && 0 <= j <= |b|\n    invariant Sorted(r)\n    // everything still waiting is at least as big as what we placed\n    invariant forall x, k :: 0 <= x < |r| && i <= k < |a| ==> r[x] <= a[k]\n    invariant forall x, k :: 0 <= x < |r| && j <= k < |b| ==> r[x] <= b[k]\n    invariant multiset(r) == multiset(a[..i]) + multiset(b[..j])\n    decreases |a| - i + |b| - j\n  {\n    if j == |b| || (i < |a| && a[i] <= b[j]) {\n      assert a[..i + 1] == a[..i] + [a[i]];\n      r := r + [a[i]];\n      i := i + 1;\n    } else {\n      assert b[..j + 1] == b[..j] + [b[j]];\n      r := r + [b[j]];\n      j := j + 1;\n    }\n  }\n  assert a[..i] == a && b[..j] == b;\n}\n\nmethod Main() {\n  var r := MergeSort([5, 3, 9, 1, 3, 8]);\n  print r, \"\\n\";\n}\n"
+},
+"verifyperson": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "datatype Person = Person(name: string, age: nat)\n\nmethod Main() {\n  var ana := Person(\"Ana\", 31);\n  print ana.name, \" is \", ana.age, \"\\n\";\n\n  var older := ana.(age := 32);         // a copy with one change\n  assert ana.age == 31;                 // ana herself never changes\n  assert ana == Person(\"Ana\", 31);      // compared by contents\n}\n"
+},
+"verifyperson_class": {
+"out": "Dafny program verifier finished with 5 verified, 0 errors",
+"rc": 0,
+"src": "class Person {\n  const name: string     // set once, never changes\n  var age: nat           // can change\n\n  constructor (name: string, age: nat)\n    ensures this.name == name && this.age == age\n  {\n    this.name := name;\n    this.age := age;\n  }\n\n  predicate IsAdult()    // a function: it only looks\n    reads this\n  {\n    age >= 18\n  }\n\n  method Birthday()      // a method: it changes the object\n    modifies this\n    ensures age == old(age) + 1\n  {\n    age := age + 1;\n  }\n}\n\nmethod Main() {\n  var leo := new Person(\"Leo\", 17);\n  leo.Birthday();        // the same leo, one year older\n  assert leo.IsAdult();\n  print leo.name, \" is \", leo.age, \"\\n\";\n}\n"
+},
+"verifyperson_members": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "datatype Person = Person(name: string, age: nat) {\n  predicate IsAdult() {\n    age >= 18\n  }\n\n  function Greeting(): string {\n    \"Hi, \" + name\n  }\n\n  function Birthday(): Person {    // returns a NEW person\n    this.(age := age + 1)\n  }\n}\n\nmethod Main() {\n  var leo := Person(\"Leo\", 17);\n  var next := leo.Birthday();\n  assert !leo.IsAdult() && next.IsAdult();\n  print next.Greeting(), \", you are \", next.age, \"\\n\";\n}\n"
+},
+"verifypredtype": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "predicate Sorted(s: seq<int>) {\n  forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j]\n}\n\ntype SortedSeq = s: seq<int> | Sorted(s)\n\nfunction Smallest(s: SortedSeq): (m: int)\n  requires |s| > 0\n  ensures forall x :: x in s ==> m <= x\n{\n  s[0]     // safe, because s is always sorted\n}\n"
+},
+"verifyprimes": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "ghost predicate Divides(d: nat, n: nat) {\n  exists k: nat :: n == k * d\n}\n\nghost predicate Prime(p: nat) {\n  p >= 2 && forall d: nat :: 2 <= d < p ==> !Divides(d, p)\n}\n\nfunction Factorial(n: nat): (f: nat)\n  ensures f >= 1\n{\n  if n == 0 then 1 else n * Factorial(n - 1)\n}\n\n// Every number from 1 to n divides n!\nlemma DividesFactorial(d: nat, n: nat)\n  requires 1 <= d <= n\n  ensures Divides(d, Factorial(n))\n{\n  if d == n {\n    assert Factorial(n) == Factorial(n - 1) * d;\n  } else {\n    DividesFactorial(d, n - 1);\n    var k: nat :| Factorial(n - 1) == k * d;\n    assert Factorial(n) == n * (k * d) == (n * k) * d;\n  }\n}\n\n// Every number from 2 up has a prime divisor\nlemma PrimeDivisor(n: nat) returns (p: nat)\n  requires n >= 2\n  ensures Prime(p) && Divides(p, n)\n{\n  if Prime(n) {\n    assert n == 1 * n;\n    return n;\n  }\n  var d: nat :| 2 <= d < n && Divides(d, n);\n  p := PrimeDivisor(d);\n  var a: nat :| n == a * d;\n  var b: nat :| d == b * p;\n  assert n == a * (b * p) == (a * b) * p;\n}\n\n// Euclid: whatever n you name, there is a prime above it\nlemma AlwaysABiggerPrime(n: nat) returns (p: nat)\n  ensures Prime(p) && p > n\n{\n  var f := Factorial(n);\n  p := PrimeDivisor(f + 1);\n  if p <= n {\n    DividesFactorial(p, n);        // p divides n! ...\n    var j: nat :| f == j * p;\n    var k: nat :| f + 1 == k * p;  // ... and also n! + 1\n    assert (k - j) * p == 1;       // so p divides 1\n    assert false;                  // but p is at least 2\n  }\n}\n"
+},
+"verifyq_alias": {
+"out": "alias.dfy(6,0): Error: a postcondition could not be proved on this return path\nalias.dfy(5,18): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "class Counter { var count: nat }\n\nmethod Quiz(a: Counter, b: Counter)\n  modifies a\n  ensures b.count == old(b.count)\n{\n  a.count := a.count + 1;\n}\n"
+},
+"verifyq_byte": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.BoundedInts\n\n  method Quiz(x: uint8) returns (y: uint16) {\n    y := x as uint16 + 1;\n  }\n}\n"
+},
+"verifyq_div": {
+"out": "div.dfy(2,2): Error: assertion might not hold\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Quiz() {\n  assert -1 / 2 == 0;\n}\n"
+},
+"verifyq_expect": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Quiz(x: int) {\n  expect x > 0;\n  assert x > 0;\n}\n"
+},
+"verifyq_false": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Magic() returns (x: int)\n  requires false\n  ensures x == 1 && x == 2\n{\n}\n"
+},
+"verifyq_ghost": {
+"out": "ghost.dfy(3,8): Error: ghost variables such as secret are allowed only in specification contexts. secret was inferred to be ghost based on its declaration or initialization.\n1 resolution/type errors detected in ghost.dfy",
+"rc": 2,
+"src": "method Quiz() {\n  ghost var secret := 42;\n  print secret;\n}\n"
+},
+"verifyq_loop": {
+"out": "loop.dfy(7,2): Error: assertion might not hold\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Quiz() {\n  var i := 0;\n  while i < 10\n  {\n    i := i + 3;\n  }\n  assert i == 12;\n}\n"
+},
+"verifyq_old": {
+"out": "old.dfy(5,0): Error: a postcondition could not be proved on this return path\nold.dfy(4,15): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "method Quiz(a: array<int>)\n  requires a.Length > 0\n  modifies a\n  ensures a[0] > a[0]\n{\n  a[0] := a[0] + 1;\n}\n"
+},
+"verifyq_partial": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "lemma Quiz(s: seq<int>)\n  requires |s| > 0\n  ensures s[..1] + s[1..] == s\n{\n}\n"
+},
+"verifyq_partialfn": {
+"out": "partialfn.dfy(2,32): Error: possible division by zero\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "method Quiz() {\n  var f: int -> int := x => 100 / x;\n}\n"
+},
+"verifyq_set": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Quiz() {\n  assert {1, 1, 2} == {2, 1};\n  assert multiset{1, 1, 2} != multiset{2, 1};\n}\n"
+},
+"verifyq_square": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "lemma Quiz(n: int)\n  ensures n * n >= n\n{\n}\n"
+},
+"verifyq_term": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Quiz(n: nat) {\n  var lo, hi := 0, n;\n  while lo < hi {\n    if lo % 2 == 0 { lo := lo + 1; } else { hi := hi - 1; }\n  }\n}\n"
+},
+"verifyq_update": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "datatype Pair = Pair(x: int, y: int)\n\nmethod Quiz() {\n  var p := Pair(1, 2);\n  var q := p.(x := 9);\n  assert p.x == 1 && q.y == 2;\n}\n"
+},
+"verifyquant": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "predicate AllPositive(s: seq<int>) {\n  forall i :: 0 <= i < |s| ==> s[i] > 0\n}\n\npredicate Contains(s: seq<int>, x: int) {\n  exists i :: 0 <= i < |s| && s[i] == x\n}\n\npredicate Sorted(s: seq<int>) {\n  forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j]\n}\n\nmethod Check() {\n  assert AllPositive([3, 1, 2]);\n  assert Sorted([1, 2, 2, 9]);\n}\n"
+},
+"verifyreads": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "predicate SortedArray(a: array<int>)\n  reads a\n{\n  forall i, j :: 0 <= i < j < a.Length ==> a[i] <= a[j]\n}\n"
+},
+"verifyrevrev": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "function Reverse<T>(s: seq<T>): seq<T> {\n  if |s| == 0 then [] else Reverse(s[1..]) + [s[0]]\n}\n\nlemma ReverseConcat<T>(s: seq<T>, t: seq<T>)\n  ensures Reverse(s + t) == Reverse(t) + Reverse(s)\n{\n  if |s| == 0 {\n    assert s + t == t;\n  } else {\n    assert (s + t)[1..] == s[1..] + t;\n    ReverseConcat(s[1..], t);\n  }\n}\n\nlemma ReverseTwice<T>(s: seq<T>)\n  ensures Reverse(Reverse(s)) == s\n{\n  if |s| > 0 {\n    calc {\n      Reverse(Reverse(s));\n      Reverse(Reverse(s[1..]) + [s[0]]);\n      { ReverseConcat(Reverse(s[1..]), [s[0]]); }\n      Reverse([s[0]]) + Reverse(Reverse(s[1..]));\n      { ReverseTwice(s[1..]); }\n      [s[0]] + s[1..];\n      s;\n    }\n  }\n}\n"
+},
+"verifyseq_or_array": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Main() {\n  // A sequence is a value. \"Changing\" it makes a new one.\n  var s: seq<int> := [10, 20, 30];\n  var t := s[1 := 99];\n  assert s[1] == 20 && t[1] == 99;\n\n  // An array is a place in memory.\n  var a: array<int> := new int[3];   // 3 slots, contents unknown\n  a[0], a[1], a[2] := 10, 20, 30;\n  var b := a;                        // a second name for the SAME array\n  b[1] := 99;\n  assert a[1] == 99;                 // a sees the change\n\n  // Two more ways to create one\n  var c := new int[] [7, 8, 9];      // list the contents\n  var d := new int[4](i => i * i);   // give a rule: 0, 1, 4, 9\n  assert c.Length == 3 && d[3] == 9;\n\n  // From array to sequence: a snapshot\n  var frozen: seq<int> := a[..];\n  a[0] := 0;\n  assert frozen[0] == 10;            // the snapshot stays as it was\n\n  print a[..], \" \", frozen, \" \", d[..], \"\\n\";\n}\n"
+},
+"verifyship": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Pricing {\n  // cents in, cents out; never negative, never above the price\n  method Discount(price: nat, percent: nat) returns (total: nat)\n    requires percent <= 100\n    ensures total <= price\n    ensures percent == 0 ==> total == price\n  {\n    total := price - price * percent / 100;\n    assert price * percent <= price * 100;\n  }\n}\n"
+},
+"verifystack": {
+"out": "Dafny program verifier finished with 7 verified, 0 errors",
+"rc": 0,
+"src": "class Stack<T(0)> {\n  ghost var contents: seq<T>      // what the user thinks about\n  ghost var Repr: set<object>     // every object we own\n\n  var data: array<T>              // what the computer uses\n  var size: nat\n\n  ghost predicate Valid()\n    reads this, Repr\n  {\n    this in Repr && data in Repr &&\n    size <= data.Length && data.Length > 0 &&\n    contents == data[..size]\n  }\n\n  constructor ()\n    ensures Valid() && fresh(Repr)\n    ensures contents == []\n  {\n    data := new T[4];\n    size := 0;\n    contents := [];\n    new;            // fields are set, now `this` is usable\n    Repr := {this, data};\n  }\n\n  method Push(x: T)\n    requires Valid()\n    modifies Repr\n    ensures Valid() && fresh(Repr - old(Repr))\n    ensures contents == old(contents) + [x]\n  {\n    if size == data.Length {\n      var bigger := new T[2 * data.Length];\n      // copy every element in one go\n      forall i | 0 <= i < size { bigger[i] := data[i]; }\n      data := bigger;\n      Repr := Repr + {bigger};\n    }\n    data[size] := x;\n    size := size + 1;\n    contents := contents + [x];\n  }\n\n  method Pop() returns (x: T)\n    requires Valid() && contents != []\n    modifies Repr\n    ensures Valid() && fresh(Repr - old(Repr))\n    ensures x == old(contents[|contents| - 1])\n    ensures contents == old(contents[..|contents| - 1])\n  {\n    size := size - 1;\n    x := data[size];\n    contents := contents[..size];\n  }\n}\n\nmethod Main() {\n  var s := new Stack<int>();\n  s.Push(1);\n  s.Push(2);\n  var top := s.Pop();\n  assert top == 2 && s.contents == [1];\n  print top, \"\\n\";\n}\n"
+},
+"verifystd_arraysearch": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import Std.Collections.Array\n  import opened Std.Wrappers\n\n  method Main() {\n    var a := new int[] [2, 3, 5, 8, 13];\n    var where := Array.BinarySearch(a, 8, (x, y) => x < y);\n    print where, \"\\n\";\n  }\n}\n"
+},
+"verifystd_dynarray": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.DynamicArray\n\n  method Main() {\n    var todo := new DynamicArray<string>();\n    todo.Push(\"write spec\");        // grows by itself\n    todo.Push(\"prove it\");\n    todo.Push(\"ship it\");\n    todo.Put(1, \"prove it twice\");  // change one in place\n    todo.PopFast();                 // drop the last one\n\n    assert todo.items == [\"write spec\", \"prove it twice\"];\n    print todo.size, \" items, the first is: \", todo.At(0), \"\\n\";\n  }\n}\n"
+},
+"verifystd_ints": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.BoundedInts\n\n  // int is mathematical; uint8 is one real machine byte\n  method AddBytes(a: uint8, b: uint8) returns (sum: uint8)\n    requires a as int + b as int < TWO_TO_THE_8\n    ensures sum as int == a as int + b as int\n  {\n    sum := a + b;\n  }\n\n  method Main() {\n    var s := AddBytes(200, 55);\n    print s, \"\\n\";\n  }\n}\n"
+},
+"verifystd_json": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.Wrappers\n  import Std.JSON.API\n  import opened Std.JSON.Values\n  import opened Std.Unicode.UnicodeStringsWithUnicodeChar\n\n  method Main() {\n    var j := Object([\n      (\"name\", String(\"Daphne\")),\n      (\"age\", Number(Int(7))),\n      (\"tags\", Array([String(\"tree\"), Bool(true), Null]))]);\n    var bytes :- expect API.Serialize(j);\n    var text :- expect FromUTF8Checked(bytes);\n    print text, \"\\n\";\n\n    var back :- expect API.Deserialize(bytes);\n    print back == j, \"\\n\";\n  }\n}\n"
+},
+"verifystd_lemma": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import Std.Arithmetic.DivMod\n  import Std.Arithmetic.Mul\n\n  // Page p of a list, `size` items per page:\n  // item number p * size + k is on page p\n  lemma PageOfItem(p: nat, size: nat, k: nat)\n    requires k < size\n    ensures (p * size + k) / size == p\n    ensures (p * size + k) % size == k\n  {\n    DivMod.LemmaFundamentalDivModConverse(p * size + k, size, p, k);\n  }\n\n  lemma BiggerFactorBiggerProduct(a: nat, b: nat, c: nat)\n    requires a <= b\n    ensures a * c <= b * c\n  {\n    Mul.LemmaMulInequality(a, b, c);\n  }\n}\n"
+},
+"verifystd_mutmap": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.Concurrent\n  import opened Std.Wrappers\n\n  method Main() {\n    // The rule says what every entry must satisfy: here, no negative stock\n    var stock := new MutableMap<string, int>((item, count) => count >= 0);\n    stock.Put(\"tea\", 3);\n    stock.Put(\"jam\", 0);\n    stock.Put(\"tea\", 5);            // replaces the 3\n\n    var tea := stock.Get(\"tea\");\n    if tea.Some? {\n      assert tea.value >= 0;        // known from the rule\n      print \"tea: \", tea.value, \"\\n\";\n    }\n    var n := stock.Size();\n    print n, \" kinds of item\\n\";\n  }\n}\n"
+},
+"verifystd_result": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import opened Std.Wrappers\n\n  function Half(n: int): Result<int, string> {\n    if n % 2 == 0 then Success(n / 2)\n    else Failure(\"odd number\")\n  }\n\n  method Quarter(n: int) returns (r: Result<int, string>)\n    ensures r.Success? ==> r.value * 4 == n\n  {\n    var h :- Half(n);     // a Failure returns from here at once\n    var q :- Half(h);\n    return Success(q);\n  }\n\n  method Main() {\n    var r := Quarter(6);\n    match r {\n      case Success(q) => print \"a quarter is \", q, \"\\n\";\n      case Failure(why) => print \"sorry: \", why, \"\\n\";\n    }\n    var x :- expect Half(10);    // or: crash loudly on Failure\n    print x, \"\\n\";\n  }\n}\n"
+},
+"verifystd_seq": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import Std.Collections.Seq\n  import Std.Collections.Map\n  import Std.Math\n  import Std.Strings\n\n  method Main() {\n    var s := [4, 8, 15, 16, 23, 42];\n\n    print Seq.Map(x => x + 1, s), \"\\n\";\n    print Seq.Filter(x => x % 2 == 0, s), \"\\n\";\n    print Seq.FoldLeft((acc, x) => acc + x, 0, s), \"\\n\";\n    print Seq.Reverse(s), \"\\n\";\n    print Seq.Max(s), \" \", Math.Min(3, 7), \"\\n\";\n    print Seq.IndexOfOption(s, 15), \"\\n\";\n\n    var words := Seq.Split(\"red,green,blue\", ',');\n    print Seq.Join(words, \" + \"), \"\\n\";\n    print Strings.OfInt(-12) + \"!\", \" \", Strings.ToNat(\"250\") + 5, \"\\n\";\n\n    var stock := map[\"tea\" := 3];\n    print Map.Get(stock, \"tea\"), \" \", Map.Get(stock, \"jam\"), \"\\n\";\n  }\n}\n"
+},
+"verifystd_setmap": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Demo {\n  import Std.Collections.Map\n  import Std.Collections.Set\n  import opened Std.Wrappers\n\n  method Main() {\n    var prices := map[\"tea\" := 3, \"jam\" := 4, \"rice\" := 2];\n\n    print Map.Get(prices, \"tea\"), \" \", Map.Get(prices, \"salt\"), \"\\n\";\n    print Map.Get(prices, \"salt\").GetOr(0), \"\\n\";       // with a fallback\n    print |Map.Remove(prices, \"jam\")|, \" left\\n\";\n    print |Map.Restrict(prices, {\"tea\"})|, \" kept\\n\";    // keep some keys\n\n    var doubled := Set.Map(x => 2 * x, {1, 2, 3});\n    var small := Set.Filter(x => x < 3, {1, 2, 3});\n    print |doubled|, \" \", |small|, \" \", Set.SetRange(0, 4), \"\\n\";\n  }\n}\n"
+},
+"verifysubset": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "type Percent = x: int | 0 <= x <= 100\n\ntype Age = x: int | 18 <= x <= 120 witness 18\n\nnewtype Byte = x: int | 0 <= x < 256\n\nmethod Main() {\n  var battery: Percent := 80;\n  // fine: 100 is allowed\n  battery := battery + 20;\n  var b: Byte := 200;\n  print battery, \" \", b, \"\\n\";\n}\n"
+},
+"verifysumto": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Sum(n: nat): nat {\n  if n == 0 then 0 else n + Sum(n - 1)\n}\n\nmethod ComputeSum(n: nat) returns (total: nat)\n  ensures total == Sum(n)\n{\n  total := 0;\n  var i := 0;\n  while i < n\n    invariant 0 <= i <= n\n    invariant total == Sum(i)\n  {\n    i := i + 1;\n    total := total + i;\n  }\n}\n"
+},
+"verifyswap": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Swap(a: array<int>, i: nat, j: nat)\n  requires i < a.Length && j < a.Length\n  modifies a\n  ensures a[i] == old(a[j])\n  ensures a[j] == old(a[i])\n  ensures forall k :: 0 <= k < a.Length && k != i && k != j ==> a[k] == old(a[k])\n{\n  a[i], a[j] := a[j], a[i];\n}\n"
+},
+"verifyt_collide": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "module Notes {\n  import Std.Collections.Seq\n\n  function Encode(lines: seq<string>): string {\n    Seq.Join(lines, \"\\n\")\n  }\n\n  // Two different lists, one and the same file\n  lemma TwoListsOneFile()\n    ensures [\"a\\nb\"] != [\"a\", \"b\"]\n    ensures Encode([\"a\\nb\"]) == Encode([\"a\", \"b\"])\n  {\n    assert |[\"a\\nb\"]| != |[\"a\", \"b\"]|;\n  }\n}\n"
+},
+"verifyt_extern": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "module {:extern \"wall_clock\"} WallClock {\n  // The body is in Python. Dafny takes this promise on trust.\n  method {:extern} {:axiom} Hour() returns (h: int)\n    ensures 0 <= h < 24\n}\n\nmodule Greeter {\n  import WallClock\n\n  method Greeting() returns (s: string)\n    ensures s != \"\"\n  {\n    var h := WallClock.Hour();\n    s := if h < 12 then \"Good morning\" else \"Hello\";\n  }\n\n  method {:test} GreetingWorks() {\n    var s := Greeting();\n    expect s == \"Good morning\" || s == \"Hello\";\n  }\n\n  // Checks the promise itself, while the program runs\n  method {:test} PythonKeepsItsPromise() {\n    var h := WallClock.Hour();\n    expect 0 <= h < 24, \"Hour() is out of range\";\n  }\n}\n"
+},
+"verifyt_integration": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "module Notes {\n  import opened Std.Wrappers\n  import Std.FileIO\n  import Std.Collections.Seq\n\n  function Encode(lines: seq<string>): string {\n    Seq.Join(lines, \"\\n\")\n  }\n\n  function Decode(text: string): seq<string> {\n    Seq.Split(text, '\\n')\n  }\n\n  method Save(path: string, lines: seq<string>)\n    returns (r: Outcome<string>)\n  {\n    r := FileIO.WriteUTF8ToFile(path, Encode(lines));\n  }\n\n  method Load(path: string) returns (r: Result<seq<string>, string>) {\n    var text :- FileIO.ReadUTF8FromFile(path);\n    return Success(Decode(text));\n  }\n}\n\nmodule NotesTest {\n  import opened Std.Wrappers\n  import Notes\n\n  // Goes through the real disk, and through accents and emoji\n  method {:test} SaveThenLoad() returns (r: Result<(), string>) {\n    var lines := [\"milk\", \"pi\u00f1ata\", \"\u2615 beans\"];\n    var saved := Notes.Save(\"notes-test.txt\", lines);\n    expect saved.Pass?, \"could not save\";\n    var back :- Notes.Load(\"notes-test.txt\");\n    expect back == lines, \"the notes changed on the way\";\n    return Success(());\n  }\n\n  method {:test} MissingFileIsAFailure() {\n    var r := Notes.Load(\"no-such-file.txt\");\n    expect r.Failure?;\n  }\n}\n"
+},
+"verifyt_spec": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "predicate Sorted(s: seq<int>) {\n  forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j]\n}\n\n// Checked by the verifier. Nothing runs.\nlemma SortedMeansWhatIThink() {\n  assert Sorted([1, 2, 2, 9]);\n  assert Sorted([]);\n  var bad := [3, 1];\n  assert bad[0] > bad[1];\n  assert !Sorted(bad);\n}\n"
+},
+"verifyt_unit": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "method Median(a: int, b: int, c: int) returns (m: int)\n  ensures m == a || m == b || m == c\n{\n  m := a;       // keeps the contract, and is still wrong\n}\n\nmethod {:test} MedianInOrder() {\n  var m := Median(1, 2, 3);\n  expect m == 2, \"median of 1, 2, 3 should be 2\";\n}\n\nmethod {:test} MedianAllEqual() {\n  var m := Median(4, 4, 4);\n  expect m == 4;\n}\n"
+},
+"verifyterm": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Countdown(start: nat) {\n  var n := start;\n  while n > 0\n    decreases n          // gets smaller, never below 0\n  {\n    print n, \"...\\n\";\n    n := n - 1;\n  }\n}\n\nfunction Gcd(a: nat, b: nat): nat\n  decreases b\n{\n  if b == 0 then a else Gcd(b, a % b)\n}\n"
+},
+"verifytools": {
+"out": "Dafny program verifier finished with 3 verified, 0 errors",
+"rc": 0,
+"src": "lemma Toolbox(a: int, b: int)\n  requires a > 0 && b > 0\n  ensures a * b > 0\n{\n  assert a * b >= a by {       // a sub-proof kept in a box\n    assert b >= 1;\n  }\n}\n\nlemma ForallProof(s: seq<int>)\n  requires forall x :: x in s ==> x > 0\n  ensures forall i :: 0 <= i < |s| ==> s[i] * 2 > s[i]\n{\n  forall i | 0 <= i < |s|      // prove it for one arbitrary i\n    ensures s[i] * 2 > s[i]\n  {\n    assert s[i] in s;\n  }\n}\n"
+},
+"verifytour": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Main() {\n  // Variables: `:=` assigns, types are usually inferred\n  var apples: int := 3;\n  var name := \"Daphne\";\n  var ripe := true;\n\n  // Assign several at once. This is a swap:\n  var a, b := 1, 2;\n  a, b := b, a;\n  assert a == 2 && b == 1;\n\n  // if is a statement...\n  if apples > 2 && ripe {\n    print name, \" has plenty\\n\";\n  } else {\n    print name, \" needs more\\n\";\n  }\n\n  // ...and also an expression\n  var word := if apples == 1 then \"apple\" else \"apples\";\n  print apples, \" \", word, \"\\n\";\n\n  // Counting loops\n  for i := 0 to 3 {\n    print i, \" \";\n  }\n  print \"\\n\";\n}\n"
+},
+"verifytrait": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "trait Animal {\n  const legs: nat\n  method Speak() returns (sound: string)\n    ensures |sound| > 0\n}\n\nclass Duck extends Animal {\n  constructor () ensures legs == 2 { legs := 2; }\n  method Speak() returns (sound: string)\n    ensures |sound| > 0\n  {\n    return \"Quack\";\n  }\n}\n\nmethod Main() {\n  var d: Animal := new Duck();\n  var s := d.Speak();\n  print s, \" on \", d.legs, \" legs\\n\";\n}\n"
+},
+"verifytree": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "datatype Tree = Leaf | Node(left: Tree, value: int, right: Tree)\n\nfunction Size(t: Tree): nat {\n  match t\n  case Leaf => 0\n  case Node(l, _, r) => Size(l) + 1 + Size(r)\n}\n\nfunction Mirror(t: Tree): Tree {\n  match t\n  case Leaf => Leaf\n  case Node(l, v, r) => Node(Mirror(r), v, Mirror(l))\n}\n\nlemma MirrorTwice(t: Tree)\n  ensures Mirror(Mirror(t)) == t\n{\n  match t\n  case Leaf =>\n  case Node(l, v, r) =>\n    MirrorTwice(l);\n    MirrorTwice(r);\n}\n\nlemma MirrorKeepsSize(t: Tree)\n  ensures Size(Mirror(t)) == Size(t)\n{\n  // Dafny tries induction by itself, and here that is enough\n}\n"
+},
+"verifytrig": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "method Quiz(s: seq<int>, f: int -> int)\n  requires forall i :: 0 <= i < |s| ==> f(s[i]) == 0\n{\n  if |s| > 3 { assert f(s[3]) == 0; }\n}\n"
+},
+"verifytuples": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "function MinMax(a: int, b: int): (int, int) {\n  if a <= b then (a, b) else (b, a)\n}\n\nmethod Main() {\n  var pair := MinMax(9, 4);\n  assert pair.0 == 4 && pair.1 == 9;   // parts are numbered from 0\n\n  var (lo, hi) := MinMax(9, 4);        // or unpack them into names\n  print lo, \" \", hi, \"\\n\";\n}\n"
+},
+"verifytypes_tour": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Main() {\n  var name: string := \"Dafny\";\n  var first: char := name[0];\n  print name + \"!\", \" starts with \", first, \" and has \", |name|, \" letters\\n\";\n\n  var primes: seq<int> := [2, 3, 5, 7];            // a list\n  var seen: set<int> := {1, 2, 3};                 // no order, no repeats\n  var ages: map<string, int> := map[\"Ana\" := 31];  // a dictionary\n  var pair: (int, string) := (1, \"one\");           // a tuple\n\n  print primes[0], \" \", 2 in seen, \" \", ages[\"Ana\"], \" \", pair.1, \"\\n\";\n}\n"
+},
+"verifyuselemma": {
+"out": "Dafny program verifier finished with 4 verified, 0 errors",
+"rc": 0,
+"src": "function Sum(n: nat): nat {\n  if n == 0 then 0 else n + Sum(n - 1)\n}\n\nlemma Gauss(n: nat)\n  ensures Sum(n) == n * (n + 1) / 2\n{\n  if n > 0 { Gauss(n - 1); }\n}\n\nmethod FastSum(n: nat) returns (total: nat)\n  ensures total == Sum(n)\n{\n  total := n * (n + 1) / 2;   // no loop at all\n  Gauss(n);                   // ...and here is why that is right\n}\n"
+},
+"verifyvote_lazy": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method CanVote(age: nat) returns (ok: bool)\n  ensures ok ==> age >= 18\n{\n  return false;  // nobody may vote!\n}\n"
+},
+"verifyweakmax": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "method Max(a: int, b: int) returns (m: int)\n  ensures m >= a && m >= b\n{\n  m := 1000000 + a * a + b * b;   // verifies. Oops.\n}\n"
+},
+"verifywitness": {
+"out": "Dafny program verifier finished with 1 verified, 0 errors",
+"rc": 0,
+"src": "ghost predicate Divides(d: int, n: int) {\n  exists k: int :: n == k * d\n}\n\nlemma DividesSum(d: int, a: int, b: int)\n  requires Divides(d, a) && Divides(d, b)\n  ensures Divides(d, a + b)\n{\n  var j: int :| a == j * d;    // unpack: name the hidden number\n  var k: int :| b == k * d;\n  assert a + b == (j + k) * d; // repack: offer a new witness\n}\n"
+}
+}
