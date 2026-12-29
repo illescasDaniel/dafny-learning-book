@@ -115,6 +115,23 @@ Use `==>` when you only care about one situation, as in "**if** the item was fou
 Write `forall i :: 0 <= i < |s| ==> s[i] > 0`. With `&&` in place of the arrow, you would be claiming that every number in the world is a valid position in `s`. With `exists` it's the other way round, and `&&` is the right partner.
 :::
 
+### A shorter way: `<-`
+
+Often you don't care about positions, only about the elements. Then you can use `<-`, which you can read as "taken from":
+
+@@code taken_from
+
+`forall x <- s :: x > 0` means "for every `x` in `s`, `x` is positive". It also picks the right partner for you, so you can't mix up `==>` and `&&`:
+
+| Short | Long |
+|---|---|
+| `forall x <- s :: P(x)` | `forall x :: x in s ==> P(x)` |
+| `exists x <- s :: P(x)` | `exists x :: x in s && P(x)` |
+
+`AlmostEqual` takes two elements at once, in every combination. Each pair is checked both ways round, so any two values differ by at most 1.
+
+You get the values and not their positions. To say that a list is sorted, you still need `i` and `j`. And don't confuse `<-` with `->`, which is the type of a function (chapter 12).
+
 @@quiz q_false|yes|It verifies, even though a number can't be both 1 and 2. `requires false` means that nobody can ever call this method, so the promise never has to be kept. If a proof seems too easy, check whether your preconditions contradict each other.
 
 @@ex Clamp a number|Write `Clamp(x, lo, hi)`, which forces `x` into the range from `lo` to `hi`. The hard part is the contract. What should happen when `x` is already inside? Below? Above?|ex_clamp

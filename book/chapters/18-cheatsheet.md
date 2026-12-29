@@ -26,6 +26,10 @@ for i := 0 to |s|
 // Sorted
 forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j]
 
+// Every element, or some element, when positions don't matter
+forall x <- s :: x > 0
+exists x <- s :: x == 0
+
 // Everything else is unchanged
 ensures forall k :: 0 <= k < a.Length && k != i ==> a[k] == old(a[k])
 

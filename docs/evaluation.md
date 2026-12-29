@@ -9,8 +9,10 @@ What was checked, how, and what was not.
 | Date | 2026-12-27 |
 | Tool | Dafny 4.11.0 (`dafny verify`, `dafny run`, `dafny test`), with its bundled standard library |
 | Command | `python3 book/build.py --fresh` |
-| What it covers | the 156 examples in [`src/`](../src/) that the book shows, as they stood in commit `f866acd` (they have not changed since, as of `f1976bb`) |
+| What it covers | the 156 examples in [`src/`](../src/) that the book shows, as they stood in commit `f866acd` (they have not changed since) |
 | Result | 125 verified as the book says, and 31 were rejected as the book says |
+
+One example was added later, `src/03-contracts/taken_from.dfy`. It was checked with the same Dafny version on 2026-12-29 and verified, which makes 157 examples in total, 126 of them verified. The text about it was not part of the reviews below.
 
 The 31 rejected examples are wrong on purpose. They are the `bad_` files and some of the `q_` quiz files, and the book shows Dafny's real message for each. The build also runs every example whose output the book prints, and compares nothing by hand: the output in the book is what Dafny produced.
 

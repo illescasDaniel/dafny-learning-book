@@ -902,6 +902,11 @@
 "rc": 0,
 "src": "method Median(a: int, b: int, c: int) returns (m: int)\n  ensures m == a || m == b || m == c\n{\n  m := a;       // keeps the contract, and is still wrong\n}\n\nmethod {:test} MedianInOrder() {\n  var m := Median(1, 2, 3);\n  expect m == 2, \"median of 1, 2, 3 should be 2\";\n}\n\nmethod {:test} MedianAllEqual() {\n  var m := Median(4, 4, 4);\n  expect m == 4;\n}\n"
 },
+"verifytaken_from": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "predicate AllPositive(s: seq<int>) {\n  forall x <- s :: x > 0\n}\n\npredicate HasZero(s: seq<int>) {\n  exists x <- s :: x == 0\n}\n\n// Two at a time: no value is more than 1 above another\npredicate AlmostEqual(s: seq<int>) {\n  forall a <- s, b <- s :: a <= b + 1\n}\n\n// The short form and the long form mean the same\nlemma SameThing(s: seq<int>)\n  ensures AllPositive(s) <==> forall x :: x in s ==> x > 0\n  ensures HasZero(s) <==> exists x :: x in s && x == 0\n{\n}\n\nmethod Check() {\n  assert AllPositive([3, 1, 2]);\n  assert AlmostEqual([334, 333, 333]);\n}\n"
+},
 "verifyterm": {
 "out": "Dafny program verifier finished with 2 verified, 0 errors",
 "rc": 0,

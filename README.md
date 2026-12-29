@@ -2,7 +2,7 @@
 
 # Learn Dafny
 
-![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Dafny 4.11](https://img.shields.io/badge/Dafny-4.11-2f8451) ![156 examples checked by Dafny](https://img.shields.io/badge/examples-156%20checked%20by%20Dafny-1f6a45)
+![License: MIT](https://img.shields.io/badge/license-MIT-green) ![Dafny 4.11](https://img.shields.io/badge/Dafny-4.11-2f8451) ![157 examples checked by Dafny](https://img.shields.io/badge/examples-157%20checked%20by%20Dafny-1f6a45)
 
 An illustrated, book-length introduction to [Dafny](https://dafny.org), the programming language with a built-in proof checker. It assumes that you can already program and needs no maths beyond school. Its 18 chapters go from a first `ensures` to loop invariants, proofs by induction, functional programming, classes, the standard library and nine larger programs, with diagrams, interactive figures, quizzes and exercises along the way.
 
@@ -67,7 +67,7 @@ Each example sits in the folder of the chapter where it first appears. The start
 
 ## Evaluation
 
-On 2026-12-27, a full rebuild ran all 156 examples through Dafny 4.11.0. The 125 that should verify did, and the 31 that are wrong on purpose were rejected. Dafny checks the code against its contracts. It doesn't check that the explanations around the code are right, so two review passes read the whole text as well. Details and limits: [docs/evaluation.md](docs/evaluation.md).
+On 2026-12-27, a full rebuild ran all 156 examples through Dafny 4.11.0. The 125 that should verify did, and the 31 that are wrong on purpose were rejected. Dafny checks the code against its contracts. It doesn't check that the explanations around the code are right, so two review passes read the whole text as well. One more example was added and checked on 2026-12-29. Details and limits: [docs/evaluation.md](docs/evaluation.md).
 
 ## Tests
 
