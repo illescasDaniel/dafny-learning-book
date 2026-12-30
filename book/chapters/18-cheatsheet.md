@@ -16,6 +16,27 @@
 | `fresh(o)` | contracts | `o` was created by this method |
 | `ghost` | variables, functions | only for proofs |
 
+## How to read the symbols
+
+| You see | You say |
+|---|---|
+| `x := 3` | `x` becomes 3 |
+| `x == 3` | `x` equals 3 (a question or a claim) |
+| `x :| P(x)` | let `x` be something such that `P(x)` is true |
+| `x :- F()` | let `x` be the value from `F()`, or stop and pass the failure on |
+| `A ==> B` | if A, then B |
+| `A <==> B` | A exactly when B |
+| `forall x :: P(x)` | for every `x`, `P(x)` is true |
+| `exists x :: P(x)` | there is an `x` such that `P(x)` is true |
+| `x <- s` | `x` taken from `s` |
+| `set x | P(x)` | the set of all `x` such that `P(x)` is true |
+| `x => x + 1` | the function that takes `x` and gives `x + 1` |
+| `A -> B` | a function from `A` to `B` |
+| `old(e)` | `e`, as it was at the start |
+| `s[..i]`, `s[i..]` | the first `i` elements of `s`, and the rest |
+| `s[i := v]` | `s`, but with `v` at position `i` |
+| `v.(field := e)` | `v`, but with `field` set to `e` |
+
 ## Shapes worth remembering
 
 ```dafny

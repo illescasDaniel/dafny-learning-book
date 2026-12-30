@@ -13,6 +13,13 @@ A few habits to pick up:
 - `if` can be a statement with braces, or an expression with `then` and `else`.
 - `for i := 0 to 3` visits 0, 1 and 2. The upper end is left out.
 
+:::say
+var name := "Daphne"; ~~ Let `name` be "Daphne".
+var apples: int := 3; ~~ Let `apples`, an integer, be 3.
+a, b := b, a; ~~ `a` becomes `b` and, at the same moment, `b` becomes `a`.
+a == 2 && b == 1 ~~ `a` equals 2 and `b` equals 1. This is a question or a claim, and it changes nothing.
+:::
+
 ## Numbers behave like maths
 
 This is the first pleasant surprise. An `int` is a true integer with no maximum size, and a `real` is an exact fraction. Every line here is proved:

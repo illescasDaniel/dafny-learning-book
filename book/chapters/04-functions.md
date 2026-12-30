@@ -74,6 +74,11 @@ This method tells you whether some eggs fill their boxes exactly. The program on
 
 `boxes` is the evidence behind the "yes". Without it, the `ensures` couldn't be written this way, because there would be no number to put in it. In `Main`, the `assert` uses it as a fact.
 
+:::say
+returns (ok: bool, ghost boxes: nat) ~~ It gives back `ok`, and `boxes` for the proof only.
+ensures ok ==> eggs == boxes * size ~~ If the answer is yes, then the eggs are exactly `boxes` boxes of `size`.
+:::
+
 Now look at what Dafny produces when it translates the method to Python (tidied up a little):
 
 ```python

@@ -27,6 +27,11 @@ Dafny has no exceptions. A step that can fail returns a `Result`, which is eithe
 
 @@code std_result
 
+:::say
+var h :- Half(n); ~~ Let `h` be the value from `Half(n)`. If there isn't one, stop here and pass the failure on.
+var x :- expect Half(10); ~~ Let `x` be the value from `Half(10)`. If there isn't one, stop the program.
+:::
+
 @@out std_result
 
 `:- expect` is the impatient version. It stops the program if the step fails, so keep it for tests and small scripts. `Option` works the same way, with `Some(value)` and `None`.

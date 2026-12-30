@@ -17,6 +17,14 @@ You've been using `seq` since chapter 3, and chapter 7 compared it with arrays. 
 | Remove | | `s - t` | `s - t` | `m - {k}` |
 | Change one | `s[i := v]` | | `m[x := n]` | `m[k := v]` |
 
+:::say
+s[1..3] ~~ `s` from position 1 up to, but not including, position 3.
+s[..2] ~~ The first 2 elements of `s`.
+s[2..] ~~ `s` without its first 2 elements.
+s[0 := 99] ~~ `s`, but with 99 at position 0.
+ages["Leo" := 9] ~~ `ages`, but with "Leo" at 9.
+:::
+
 ## No reading past the end
 
 There is no "index out of bounds" crash in verified code. You have to show that the position exists:
@@ -31,7 +39,19 @@ It works the same way for maps. `m[k]` is allowed only where Dafny knows that `k
 
 @@out comprehension
 
-The `:|` operator is called **assign such that**. It picks any value that fits the description. You have to convince Dafny that at least one exists, which is why the line before it names 8.
+:::say
+seq(6, i => i * i) ~~ A sequence of 6 elements, where element number `i` is `i` times `i`.
+set x | 0 <= x < 10 && x % 2 == 0 ~~ The set of all `x` such that `x` is from 0 to 9 and even.
+map x | 1 <= x <= 3 :: x * x * x ~~ The map that takes each `x` from 1 to 3 to `x` cubed.
+var x :| x in evens && x > 6; ~~ Let `x` be a number such that it's in `evens` and above 6.
+:::
+
+A single bar `|` reads as "such that", and so does the bar in `:|`. That operator is called **assign such that**. Compare it with `:=`:
+
+- `x := 8` says **which value** `x` gets.
+- `x :| x > 6` says **what must be true** of `x`, and leaves the choice open.
+
+You have to convince Dafny that at least one such value exists, which is why the line before it names 8. In chapter 10, `:|` turns out to be a key tool for proofs.
 
 ## Tuples
 

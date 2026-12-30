@@ -63,7 +63,7 @@ figure{margin:0 0 20px}.code{background:var(--cb);color:var(--cf);border-radius:
 .says{list-style:none;padding:12px 16px;margin:-20px 0 20px;background:var(--badb);border-radius:0 0 12px 12px;font-size:15.5px;line-height:1.45}.says li{margin:0!important;padding:3px 0}.says b{color:var(--bad)}.says .r{color:var(--mut)}.says .r b{color:inherit}.errb .code,.was .code{border-radius:12px 12px 0 0}.errb>p{margin-top:-8px}
 .fix .tabs{display:flex;gap:8px;margin-bottom:8px}.fix .tabs button{background:var(--soft);color:var(--ink)}.fix .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pic{background:var(--soft);border-radius:14px;padding:18px 14px 14px;text-align:center}.pic svg{width:100%;max-width:500px;height:auto}.pic figcaption{font-size:15.5px;line-height:1.45;color:var(--mut);max-width:56ch;margin:10px auto 0}
-aside{border-radius:14px;padding:16px 18px 2px;margin:0 0 22px;background:var(--okb)}aside.warn{background:light-dark(#fff0c2,#40340f)}aside h3{font-size:18px}aside.asfn{background:none;border:3px solid var(--g2);padding-bottom:0}.asfn .code{margin:0 -18px;border-radius:0 0 11px 11px}h3{margin-top:0}.col>h3{font-size:22px;margin:34px 0 10px}
+aside{border-radius:14px;padding:16px 18px 2px;margin:0 0 22px;background:var(--okb)}aside.warn{background:light-dark(#fff0c2,#40340f)}aside h3{font-size:18px}aside.say{background:var(--soft)}.say dl{margin:0 0 14px}.say dt{margin-top:10px}.say dt code{background:none;padding:0;font-weight:700;color:var(--plum)}.say dd{margin:2px 0 0;padding-left:14px;border-left:3px solid var(--g2)}aside.asfn{background:none;border:3px solid var(--g2);padding-bottom:0}.asfn .code{margin:0 -18px;border-radius:0 0 11px 11px}h3{margin-top:0}.col>h3{font-size:22px;margin:34px 0 10px}
 .tw{margin:0 0 22px}table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:left;font:600 16px Fredoka,sans-serif}th,td{padding:9px 12px 9px 0;border-bottom:2px solid var(--line);vertical-align:top}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8.5em}.stack td:first-child{padding-left:0;font-weight:700}.stack td:not(:first-child)::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--mut);font-size:15px}.stack td:empty{display:none}h2{font-size:25px}.code pre{font-size:13px}}
 .w,.quiz,.ex{border:3px solid var(--field);border-radius:16px;padding:18px 16px;margin:0 0 24px}.w .msg{margin:12px 0;min-height:3.2em}.btns{display:flex;flex-wrap:wrap;gap:10px}.quiz .btns{margin-bottom:10px}.quiz details,.ex details{margin:0}summary{cursor:pointer;color:var(--plum);font-weight:700;padding:10px 0;min-height:44px}.ex .code,.quiz p:last-child{margin-bottom:0}.quiz .btns button{background:var(--soft);color:var(--ink)}.quiz button.right{background:var(--ok);color:var(--bg)}.quiz button.wrong{background:var(--bad);color:var(--bg)}
@@ -224,6 +224,7 @@ method Main() {
 <li><code>if</code> can be a statement with braces, or an expression with <code>then</code> and <code>else</code>.</li>
 <li><code>for i := 0 to 3</code> visits 0, 1 and 2. The upper end is left out.</li>
 </ul>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>var name := "Daphne";</code></dt><dd>Let <code>name</code> be "Daphne".</dd><dt><code>var apples: int := 3;</code></dt><dd>Let <code>apples</code>, an integer, be 3.</dd><dt><code>a, b := b, a;</code></dt><dd><code>a</code> becomes <code>b</code> and, at the same moment, <code>b</code> becomes <code>a</code>.</dd><dt><code>a == 2 &amp;&amp; b == 1</code></dt><dd><code>a</code> equals 2 and <code>b</code> equals 1. This is a question or a claim, and it changes nothing.</dd></dl></aside>
 <h2 id="ch2-1">Numbers behave like maths</h2>
 <p>This is the first pleasant surprise. An <code>int</code> is a true integer with no maximum size, and a <code>real</code> is an exact fraction. Every line here is proved:</p>
 <figure class="code"><figcaption><b>numbers.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">method Numbers() {
@@ -431,6 +432,7 @@ method Main() {
 </tr>
 </tbody>
 </table></div>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>requires count &gt; 0</code></dt><dd>You may only call this if <code>count</code> is above 0.</dd><dt><code>ensures y == x + x</code></dt><dd>When it finishes, <code>y</code> equals <code>x</code> plus <code>x</code>. Promised.</dd></dl></aside>
 <h2 id="ch3-1">Breaking the caller's side</h2>
 <p><code>Average</code> divides by <code>count</code>, so it demands a positive one. This caller passes the length of a list, and forgets that a list can be empty:</p>
 <div class="fix"><div class="was"><figure class="code"><figcaption><b>requires.dfy</b><span class="st no">rejected</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy" data-err="8,2r">method Average(total: int, count: int) returns (avg: int)
@@ -534,7 +536,8 @@ method Check() {
   assert Sorted([1, 2, 2, 9]);
 }</code></pre></figure>
 <p>A <code>predicate</code> is a function that answers yes or no.</p>
-<p>Read <code>forall i :: 0 &lt;= i &lt; |s| ==&gt; s[i] &gt; 0</code> aloud as "for every <code>i</code>, if <code>i</code> is a valid position in <code>s</code>, then the element there is positive". The arrow <code>==&gt;</code> means "implies". <code>|s|</code> is the length of <code>s</code>.</p>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>forall i :: 0 &lt;= i &lt; |s| ==&gt; s[i] &gt; 0</code></dt><dd>For every <code>i</code>: if <code>i</code> is a valid position in <code>s</code>, then the element there is positive.</dd><dt><code>exists i :: 0 &lt;= i &lt; |s| &amp;&amp; s[i] == x</code></dt><dd>There is an <code>i</code> such that <code>i</code> is a valid position in <code>s</code> and the element there is <code>x</code>.</dd><dt><code>forall i, j :: 0 &lt;= i &lt; j &lt; |s| ==&gt; s[i] &lt;= s[j]</code></dt><dd>For every two positions, the element at the earlier one is at most the element at the later one.</dd></dl></aside>
+<p><code>|s|</code> is the length of <code>s</code>, and the double colon <code>::</code> is just the pause after "for every <code>i</code>" or "there is an <code>i</code>". The arrow <code>==&gt;</code> means "implies", or "if ... then ...".</p>
 <div class="tw"><table class="">
 <thead>
 <tr>
@@ -601,6 +604,7 @@ method Check() {
 {
   return age &gt;= 18;
 }</code></pre></figure></div></div>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>ok ==&gt; age &gt;= 18</code></dt><dd>If <code>ok</code>, then <code>age</code> is at least 18.</dd><dt><code>ok &lt;==&gt; age &gt;= 18</code></dt><dd><code>ok</code> exactly when <code>age</code> is at least 18.</dd></dl></aside>
 <aside class="tip"><h3>Which one do I want?</h3><p>Use <code>==&gt;</code> when you only care about one situation, as in "<strong>if</strong> the item was found, its position is valid". Use <code>&lt;==&gt;</code> when the answer has to be right both ways, as in "we refuse <strong>exactly when</strong> there isn't enough money".</p></aside>
 <aside class="warn"><h3><code>forall</code> goes with <code>==&gt;</code></h3><p>Write <code>forall i :: 0 &lt;= i &lt; |s| ==&gt; s[i] &gt; 0</code>. With <code>&amp;&amp;</code> in place of the arrow, you would be claiming that every number in the world is a valid position in <code>s</code>. With <code>exists</code> it's the other way round, and <code>&amp;&amp;</code> is the right partner.</p></aside>
 <h3>A shorter way: <code>&lt;-</code></h3>
@@ -829,6 +833,7 @@ method Main() {
   }
 }</code></pre></figure>
 <p><code>boxes</code> is the evidence behind the "yes". Without it, the <code>ensures</code> couldn't be written this way, because there would be no number to put in it. In <code>Main</code>, the <code>assert</code> uses it as a fact.</p>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>returns (ok: bool, ghost boxes: nat)</code></dt><dd>It gives back <code>ok</code>, and <code>boxes</code> for the proof only.</dd><dt><code>ensures ok ==&gt; eggs == boxes * size</code></dt><dd>If the answer is yes, then the eggs are exactly <code>boxes</code> boxes of <code>size</code>.</dd></dl></aside>
 <p>Now look at what Dafny produces when it translates the method to Python (tidied up a little):</p>
 <figure class="code"><figcaption><b>Python</b><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="sh">def FillsBoxes(eggs, size):
     ok = eggs % size == 0
@@ -887,6 +892,7 @@ method ComputeSum(n: nat) returns (total: nat)
     total := total + i;
   }
 }</code></pre></figure>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>invariant 0 &lt;= i &lt;= n</code></dt><dd>Every time we are at the top of the loop, <code>i</code> is between 0 and <code>n</code>.</dd><dt><code>invariant total == Sum(i)</code></dt><dd>Every time we are at the top of the loop, <code>total</code> is the sum of the numbers from 1 to <code>i</code>.</dd></dl></aside>
 <p>Step through it with <code>n = 6</code>. The staircase is <code>Sum(i)</code>, the maths. The bar underneath is <code>total</code>, the variable. The invariant says that they always match.</p>
 <section class="w" id="w-sum"><h3>Adding 1 to 6</h3><div class="pic2"></div><p class="msg" role="status"></p><div class="btns"><button type="button" data-a="n">One trip round the loop</button><button type="button" data-a="r" class="quiet">Start again</button></div></section>
 <p>At the end, <code>i</code> has reached <code>n</code>. Put that together with "<code>total == Sum(i)</code>" and you get "<code>total == Sum(n)</code>", which is exactly the promise.</p>
@@ -1102,6 +1108,7 @@ function Gcd(a: nat, b: nat): nat
 {
   if b == 0 then a else Gcd(b, a % b)
 }</code></pre></figure>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>decreases n</code></dt><dd>On every trip, <code>n</code> gets smaller, and it never goes below 0.</dd><dt><code>decreases b</code></dt><dd>Every time it calls itself, <code>b</code> gets smaller.</dd></dl></aside>
 <p>Most of the time you can leave it out. Dafny guesses, and it's good at simple cases such as <code>while i &lt; n</code>. You need to write it when the guess fails.</p>
 <h2 id="ch6-1">When the guess fails</h2>
 <p><code>Climb</code> goes up in twos until it reaches the target:</p>
@@ -1160,6 +1167,7 @@ function Gcd(a: nat, b: nat): nat
   else if n == 0 then Ackermann(m - 1, 1)
   else Ackermann(m - 1, Ackermann(m, n - 1))
 }</code></pre></figure>
+<p>Read <code>decreases m, n</code> as "<code>m</code> gets smaller, or <code>m</code> stays the same and <code>n</code> gets smaller".</p>
 <h2 id="ch6-3">When nobody knows</h2>
 <p>Does this loop always finish? It is a famous open problem, and Dafny won't solve it for you. You can say openly that you make no promise:</p>
 <figure class="code"><figcaption><b>collatz.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">method Collatz(start: nat)
@@ -1174,7 +1182,7 @@ function Gcd(a: nat, b: nat): nat
     n := if n % 2 == 0 then n / 2 else 3 * n + 1;
   }
 }</code></pre></figure>
-<p><code>decreases *</code> spreads. Any method that calls this one must carry it as well, so the uncertainty stays visible.</p>
+<p>Read <code>decreases *</code> as "I don't promise that this ends". It spreads. Any method that calls this one must carry it as well, so the uncertainty stays visible.</p>
 <p>This way out exists for <strong>methods only</strong>. A function has to finish, with no exceptions:</p>
 <div class="errb"><figure class="code"><figcaption><b>star.dfy</b><span class="st no">rejected</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy" data-err="3">function Collatz(n: nat): nat
   requires n &gt; 0
@@ -1307,6 +1315,7 @@ function Gcd(a: nat, b: nat): nat
 {
   a[i], a[j] := a[j], a[i];
 }</code></pre></figure>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>modifies a</code></dt><dd>This method may change what is in <code>a</code>.</dd><dt><code>ensures a[i] == old(a[j])</code></dt><dd>Afterwards, slot <code>i</code> holds what slot <code>j</code> held at the start.</dd><dt><code>ensures forall k :: 0 &lt;= k &lt; a.Length &amp;&amp; k != i &amp;&amp; k != j ==&gt; a[k] == old(a[k])</code></dt><dd>Every other slot <code>k</code> still holds what it held at the start.</dd></dl></aside>
 <p>The third <code>ensures</code> matters as much as the first two. Without it, a caller would have to assume that <code>Swap</code> might have scribbled over everything else.</p>
 <aside class="asfn"><h3>As a function</h3><p>A function can't modify anything, so it returns a new sequence. There is no <code>modifies</code>, no <code>old</code>, and no need to say what stayed the same, because callers can see it. The price is a copy each time, while <code>Swap</code> changes the array where it is.</p><figure class="code"><figcaption><b>swap.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">function Swapped(s: seq&lt;int&gt;, i: nat, j: nat): seq&lt;int&gt;
   requires i &lt; |s| &amp;&amp; j &lt; |s|
@@ -1506,6 +1515,7 @@ method BinarySearch(a: array&lt;int&gt;, key: int) returns (r: int)
 </tr>
 </tbody>
 </table></div>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>s[1..3]</code></dt><dd><code>s</code> from position 1 up to, but not including, position 3.</dd><dt><code>s[..2]</code></dt><dd>The first 2 elements of <code>s</code>.</dd><dt><code>s[2..]</code></dt><dd><code>s</code> without its first 2 elements.</dd><dt><code>s[0 := 99]</code></dt><dd><code>s</code>, but with 99 at position 0.</dd><dt><code>ages["Leo" := 9]</code></dt><dd><code>ages</code>, but with "Leo" at 9.</dd></dl></aside>
 <h2 id="ch8-2">No reading past the end</h2>
 <p>There is no "index out of bounds" crash in verified code. You have to show that the position exists:</p>
 <div class="errb"><figure class="code"><figcaption><b>index.dfy</b><span class="st no">rejected</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy" data-err="3">method Third(s: seq&lt;int&gt;) returns (x: int)
@@ -1534,7 +1544,13 @@ method BinarySearch(a: array&lt;int&gt;, key: int) returns (r: int)
 5 even numbers
 27
 8</pre></div>
-<p>The <code>:|</code> operator is called <strong>assign such that</strong>. It picks any value that fits the description. You have to convince Dafny that at least one exists, which is why the line before it names 8.</p>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>seq(6, i =&gt; i * i)</code></dt><dd>A sequence of 6 elements, where element number <code>i</code> is <code>i</code> times <code>i</code>.</dd><dt><code>set x | 0 &lt;= x &lt; 10 &amp;&amp; x % 2 == 0</code></dt><dd>The set of all <code>x</code> such that <code>x</code> is from 0 to 9 and even.</dd><dt><code>map x | 1 &lt;= x &lt;= 3 :: x * x * x</code></dt><dd>The map that takes each <code>x</code> from 1 to 3 to <code>x</code> cubed.</dd><dt><code>var x :| x in evens &amp;&amp; x &gt; 6;</code></dt><dd>Let <code>x</code> be a number such that it's in <code>evens</code> and above 6.</dd></dl></aside>
+<p>A single bar <code>|</code> reads as "such that", and so does the bar in <code>:|</code>. That operator is called <strong>assign such that</strong>. Compare it with <code>:=</code>:</p>
+<ul>
+<li><code>x := 8</code> says <strong>which value</strong> <code>x</code> gets.</li>
+<li><code>x :| x &gt; 6</code> says <strong>what must be true</strong> of <code>x</code>, and leaves the choice open.</li>
+</ul>
+<p>You have to convince Dafny that at least one such value exists, which is why the line before it names 8. In chapter 10, <code>:|</code> turns out to be a key tool for proofs.</p>
 <h2 id="ch8-4">Tuples</h2>
 <p>A tuple bundles a few values of different types, when a full datatype would be too much:</p>
 <figure class="code"><figcaption><b>tuples.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">function MinMax(a: int, b: int): (int, int) {
@@ -1811,6 +1827,7 @@ method Main() {
   print Area(wide), "\n";
 }</code></pre></figure>
 <p><code>Rect?</code> with a question mark asks "is it this case?". <code>door.(width := 1.2)</code> makes a copy with one field changed.</p>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>datatype Shape = Circle(radius: real) | Rect(width: real, height: real) | Dot</code></dt><dd>A <code>Shape</code> is a <code>Circle</code> with a radius, or a <code>Rect</code> with a width and a height, or a <code>Dot</code>.</dd><dt><code>case Rect(w, h) =&gt; w * h</code></dt><dd>If it's a <code>Rect</code>, call its two parts <code>w</code> and <code>h</code>. The answer is <code>w</code> times <code>h</code>.</dd><dt><code>door.Rect?</code></dt><dd>Is <code>door</code> a <code>Rect</code>?</dd><dt><code>door.(width := 1.2)</code></dt><dd><code>door</code>, but with a width of 1.2.</dd></dl></aside>
 <p><code>match</code> has to cover every case. If you add a new shape next year, Dafny shows you each place that needs attention:</p>
 <div class="errb"><figure class="code"><figcaption><b>match.dfy</b><span class="st no">rejected</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy" data-err="4">datatype Light = Red | Amber | Green
 
@@ -1881,6 +1898,7 @@ method Main() {
 <li><code>type</code> makes a <strong>subset type</strong>. A <code>Percent</code> is still an <code>int</code> and mixes freely with other ints.</li>
 <li><code>newtype</code> makes a <strong>separate type</strong>. You have to convert it with <code>as</code>, and the compiler can store it in a small machine integer.</li>
 </ul>
+<p>Read <code>type Percent = x: int | 0 &lt;= x &lt;= 100</code> as "a <code>Percent</code> is an integer <code>x</code> such that <code>x</code> is from 0 to 100".</p>
 <p><code>nat</code> is itself a subset type: <code>x: int | 0 &lt;= x</code>.</p>
 <p>Dafny wants to see that a type isn't empty, so it looks for one value that fits. It tries simple ones such as 0. When those don't fit, as with <code>Age</code>, you name one with <code>witness</code>.</p>
 <h3>Turn a predicate into a type</h3>
@@ -2012,7 +2030,8 @@ lemma Gauss(n: nat)
     Gauss(n - 1);
   }
 }</code></pre></figure>
-<p>Read <code>Gauss(n - 1);</code> as "I may use this fact for the number before". Dafny makes sure that the argument goes down, as it does for any recursion, so the proof can't go round in circles.</p>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>lemma Gauss(n: nat)</code></dt><dd>Here is a fact called <code>Gauss</code>, for every <code>n</code> from 0 up.</dd><dt><code>ensures Sum(n) == n * (n + 1) / 2</code></dt><dd>The fact: the sum of the numbers up to <code>n</code> is <code>n</code> times <code>n + 1</code>, divided by 2.</dd><dt><code>Gauss(n - 1);</code></dt><dd>I may use this fact for the number before.</dd></dl></aside>
+<p>Using a lemma inside its own proof may look like cheating. Dafny makes sure that the argument goes down, as it does for any recursion, so the proof can't go round in circles.</p>
 <aside class="tip"><h3>Why do some lemmas have an empty body?</h3><p>Dafny tries this simple kind of induction by itself. <code>Gauss</code> passes even if you delete its body, and so does <code>MirrorTwice</code> in chapter 9. It's written out here so that you can see how it works. You'll need it as soon as the automatic attempt fails, as it does for <code>ReverseTwice</code> below.</p></aside>
 <h2 id="ch10-3">Showing your working: calc</h2>
 <p>When a proof is a chain of equalities, <code>calc</code> lets you write it as you would on paper. Each line has to equal the next, and a hint in braces explains a step. If you leave out the <code>==</code> between the lines, Dafny assumes it.</p>
@@ -2037,6 +2056,7 @@ lemma Gauss(n: nat)
     }
   }
 }</code></pre></figure>
+<p>Read <code>== { Gauss(n - 1); }</code> as "which equals, because of <code>Gauss</code> for <code>n - 1</code>, ...".</p>
 <h2 id="ch10-4">Lemmas make fast code possible</h2>
 <p>Here is why this is worth doing. The definition adds <code>n</code> numbers. The method below does one multiplication, and it is proved to give the same result:</p>
 <figure class="code"><figcaption><b>uselemma.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">function Sum(n: nat): nat {
@@ -2098,7 +2118,7 @@ lemma ReverseTwice&lt;T&gt;(s: seq&lt;T&gt;)
 }</code></pre></figure></div></div>
 <p>The missing piece is a fact about how <code>Reverse</code> treats two lists glued together. Finding a helper like <code>ReverseConcat</code> is the creative part of proving. When you get stuck, look at the expression in front of you and ask, "What would I need to know to simplify this?"</p>
 <h2 id="ch10-6">Proving things that exist</h2>
-<p>A claim that begins with "there is a..." hides a value. Use <code>:|</code> to unpack it and give it a name. To prove such a claim, show the value.</p>
+<p><code>Divides(d, n)</code> says "<strong>there is</strong> a whole number <code>k</code> such that <code>n</code> is <code>k</code> times <code>d</code>". It promises that the number exists, and doesn't tell you what it is or give you a name for it. To work with that number, you first have to call it something. That's what <code>:|</code> is for.</p>
 <figure class="code"><figcaption><b>witness.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">ghost predicate Divides(d: int, n: int) {
   exists k: int :: n == k * d
 }
@@ -2107,10 +2127,47 @@ lemma DividesSum(d: int, a: int, b: int)
   requires Divides(d, a) &amp;&amp; Divides(d, b)
   ensures Divides(d, a + b)
 {
-  var j: int :| a == j * d;    // unpack: name the hidden number
-  var k: int :| b == k * d;
-  assert a + b == (j + k) * d; // repack: offer a new witness
+  var j: int :| a == j * d;     // let j be a number such that a == j * d
+  var k: int :| b == k * d;     // let k be a number such that b == k * d
+  assert a + b == (j + k) * d;  // so j + k is the number we need
 }</code></pre></figure>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>exists k: int :: n == k * d</code></dt><dd>There is an integer <code>k</code> such that <code>n</code> equals <code>k</code> times <code>d</code>.</dd><dt><code>var j: int :| a == j * d;</code></dt><dd>Let <code>j</code> be an integer such that <code>a</code> equals <code>j</code> times <code>d</code>.</dd></dl></aside>
+<p>It's what you do on paper when you write "<code>a</code> is even, so let <code>a = 2j</code>". Nothing is calculated here. You know that such a number exists, and you give it a name.</p>
+<p>Here is the whole proof in words, with <code>d = 3</code>, <code>a = 12</code> and <code>b = 6</code> as an example:</p>
+<div class="tw"><table class="stack">
+<thead>
+<tr>
+<th>Step</th>
+<th>In general</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unpack <code>Divides(d, a)</code></td>
+<td><code>a</code> is some number times <code>d</code>; call it <code>j</code></td>
+<td>12 is 4 times 3</td>
+</tr>
+<tr>
+<td>Unpack <code>Divides(d, b)</code></td>
+<td><code>b</code> is some number times <code>d</code>; call it <code>k</code></td>
+<td>6 is 2 times 3</td>
+</tr>
+<tr>
+<td>Put them together</td>
+<td>so <code>a + b</code> is <code>j + k</code> times <code>d</code></td>
+<td>18 is 6 times 3</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last line proves <code>Divides(d, a + b)</code>, because it shows the number that <code>exists</code> asks for: <code>j + k</code>. Such a value is called a <strong>witness</strong>.</p>
+<p>So there are two directions to remember:</p>
+<ul>
+<li><strong>You know that something exists:</strong> use <code>:|</code> to give it a name.</li>
+<li><strong>You want to prove that something exists:</strong> show Dafny one value that fits.</li>
+</ul>
+<aside class="tip"><h3>Isn't <code>j</code> just <code>a / d</code>?</h3><p>Yes, as long as <code>d</code> isn't 0. The lemma also covers <code>d == 0</code>, where dividing isn't allowed. And <code>:|</code> hands you exactly the fact you need, <code>a == j * d</code>, while with <code>a / d</code> you'd still have to show that nothing is left over.</p></aside>
+<p>Dafny accepts a <code>:|</code> line only if it's sure that such a value exists. Here it knows that from the <code>requires</code>.</p>
 <h2 id="ch10-7">Proof by contradiction</h2>
 <p>Suppose the opposite, and reach something impossible. <code>assert false</code> marks the spot.</p>
 <figure class="code"><figcaption><b>contradiction.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">lemma EvenSquareEvenRoot(n: int)
@@ -2238,7 +2295,7 @@ lemma ReverseLength&lt;T&gt;(s: seq&lt;T&gt;)
 <li>Move the <code>assert</code> up, one statement at a time. Adjust it for each line you pass.</li>
 <li>The place where it turns from red to green is where the knowledge goes missing. That is the step to explain.</li>
 </ol>
-<p>To find out whether a missing fact would solve your problem, write <code>assume</code> in front of it for a moment. If everything turns green, prove that fact. If not, look somewhere else.</p>
+<p>To find out whether a missing fact would solve your problem, write <code>assume</code> in front of it for a moment. Read <code>assume P;</code> as "pretend for a moment that <code>P</code> is true". If everything turns green, prove that fact. If not, look somewhere else.</p>
 <div class="errb"><figure class="code"><figcaption><b>assume.dfy</b><span class="st no">rejected</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy" data-err="2">method Risky(x: int) {
   assume x &gt; 0;
   assert x &gt;= 1;
@@ -2309,6 +2366,7 @@ lemma ForallProof(s: seq&lt;int&gt;)
     assert s[i] in s;
   }
 }</code></pre></figure>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>assert a * b &gt;= a by { ... }</code></dt><dd><code>a</code> times <code>b</code> is at least <code>a</code>, and here is why.</dd><dt><code>forall i | 0 &lt;= i &lt; |s| ensures s[i] * 2 &gt; s[i] { ... }</code></dt><dd>Take any valid position <code>i</code>. Here is why twice <code>s[i]</code> is more than <code>s[i]</code>.</dd></dl></aside>
 <h2 id="ch11-4">Why Dafny sometimes misses an obvious "forall"</h2>
 <p>The solver can't try a <code>forall</code> on every value, since there are infinitely many. It waits until it sees an expression with the right shape, called a <strong>trigger</strong>. In the next example, the trigger is <code>s[i]</code>.</p>
 <figure class="code"><figcaption><b>trig.dfy</b><span class="st ok">verified</span><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">method Quiz(s: seq&lt;int&gt;, f: int -&gt; int)
@@ -2466,6 +2524,7 @@ method Main() {
 <div class="out"><span>dafny run arrows.dfy</span><pre>21
 11
 [25, 20, 10]</pre></div>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>x =&gt; x * 2</code></dt><dd>The function that takes <code>x</code> and gives <code>x</code> times 2.</dd><dt><code>A -&gt; B</code></dt><dd>A function from <code>A</code> to <code>B</code> that works for every <code>A</code>.</dd><dt><code>int --&gt; int</code></dt><dd>A function from <code>int</code> to <code>int</code> that may not accept every <code>int</code>.</dd><dt><code>x requires x != 0 =&gt; 100 / x</code></dt><dd>The function that takes any <code>x</code> except 0 and gives 100 divided by <code>x</code>.</dd></dl></aside>
 <p>In <code>Compose</code> and <code>Add</code>, a function returns another function. <code>ApplyAll</code> accepts one that isn't defined everywhere, and its <code>requires</code> makes sure that it's never given a zero.</p>
 <section class="quiz" data-a="no"><h3>Will it verify?</h3><figure class="code"><pre tabindex="0"><code class="dfy">method Quiz() {
   var f: int -&gt; int := x =&gt; 100 / x;
@@ -3012,7 +3071,9 @@ method Main() {
   assert top == 2 &amp;&amp; s.contents == [1];
   print top, "\n";
 }</code></pre></figure>
-<p>The caller in <code>Main</code> never sees the array, and never finds out that it was replaced by a bigger one. <code>fresh(Repr - old(Repr))</code> says that any object the stack has taken on is brand new, so it can't be one of yours.</p>
+<p>The caller in <code>Main</code> never sees the array, and never finds out that it was replaced by a bigger one. Two lines in it need a translation:</p>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>contents == old(contents) + [x]</code></dt><dd>The contents are what they were at the start, with <code>x</code> added at the end.</dd><dt><code>fresh(Repr - old(Repr))</code></dt><dd>Everything in <code>Repr</code> that wasn't there at the start was created by this method.</dd></dl></aside>
+<p>So any object that the stack has taken on is brand new, and can't be one of yours.</p>
 <aside class="tip"><h3>Do I always need this?</h3><p>No. Prefer datatypes and functions, which need no <code>Valid()</code>, no <code>Repr</code> and no <code>modifies</code>. Use classes when you want things to change in place, for speed or because of how the rest of your system is built.</p></aside>
 <h3>Methods that change, functions that look</h3>
 <p>In a class, this makes a tidy division of work. If an operation only looks at the object, write it as a function with <code>reads this</code>. You can then use it in the contracts of the methods:</p>
@@ -3159,6 +3220,7 @@ standard-libraries = true</code></pre></figure>
     print x, "\n";
   }
 }</code></pre></figure>
+<aside class="say"><h3>Read it aloud</h3><dl><dt><code>var h :- Half(n);</code></dt><dd>Let <code>h</code> be the value from <code>Half(n)</code>. If there isn't one, stop here and pass the failure on.</dd><dt><code>var x :- expect Half(10);</code></dt><dd>Let <code>x</code> be the value from <code>Half(10)</code>. If there isn't one, stop the program.</dd></dl></aside>
 <div class="out"><span>dafny run result.dfy</span><pre>sorry: odd number
 5</pre></div>
 <p><code>:- expect</code> is the impatient version. It stops the program if the step fails, so keep it for tests and small scripts. <code>Option</code> works the same way, with <code>Some(value)</code> and <code>None</code>.</p>
@@ -4397,7 +4459,82 @@ risky.dfy(1,15): Warning: TrustMe: Declaration has explicit
 </tr>
 </tbody>
 </table></div>
-<h2 id="ch18-2">Shapes worth remembering</h2>
+<h2 id="ch18-2">How to read the symbols</h2>
+<div class="tw"><table class="">
+<thead>
+<tr>
+<th>You see</th>
+<th>You say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x := 3</code></td>
+<td><code>x</code> becomes 3</td>
+</tr>
+<tr>
+<td><code>x == 3</code></td>
+<td><code>x</code> equals 3 (a question or a claim)</td>
+</tr>
+<tr>
+<td><code>x :| P(x)</code></td>
+<td>let <code>x</code> be something such that <code>P(x)</code> is true</td>
+</tr>
+<tr>
+<td><code>x :- F()</code></td>
+<td>let <code>x</code> be the value from <code>F()</code>, or stop and pass the failure on</td>
+</tr>
+<tr>
+<td><code>A ==&gt; B</code></td>
+<td>if A, then B</td>
+</tr>
+<tr>
+<td><code>A &lt;==&gt; B</code></td>
+<td>A exactly when B</td>
+</tr>
+<tr>
+<td><code>forall x :: P(x)</code></td>
+<td>for every <code>x</code>, <code>P(x)</code> is true</td>
+</tr>
+<tr>
+<td><code>exists x :: P(x)</code></td>
+<td>there is an <code>x</code> such that <code>P(x)</code> is true</td>
+</tr>
+<tr>
+<td><code>x &lt;- s</code></td>
+<td><code>x</code> taken from <code>s</code></td>
+</tr>
+<tr>
+<td><code>set x | P(x)</code></td>
+<td>the set of all <code>x</code> such that <code>P(x)</code> is true</td>
+</tr>
+<tr>
+<td><code>x =&gt; x + 1</code></td>
+<td>the function that takes <code>x</code> and gives <code>x + 1</code></td>
+</tr>
+<tr>
+<td><code>A -&gt; B</code></td>
+<td>a function from <code>A</code> to <code>B</code></td>
+</tr>
+<tr>
+<td><code>old(e)</code></td>
+<td><code>e</code>, as it was at the start</td>
+</tr>
+<tr>
+<td><code>s[..i]</code>, <code>s[i..]</code></td>
+<td>the first <code>i</code> elements of <code>s</code>, and the rest</td>
+</tr>
+<tr>
+<td><code>s[i := v]</code></td>
+<td><code>s</code>, but with <code>v</code> at position <code>i</code></td>
+</tr>
+<tr>
+<td><code>v.(field := e)</code></td>
+<td><code>v</code>, but with <code>field</code> set to <code>e</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ch18-3">Shapes worth remembering</h2>
 <figure class="code"><figcaption><b>Dafny</b><button type="button" class="copy">Copy</button></figcaption><pre tabindex="0"><code class="dfy">// A loop over a sequence
 for i := 0 to |s|
   invariant Good(result, s[..i])
@@ -4426,7 +4563,7 @@ lemma L(n: nat) ensures P(n) { if n &gt; 0 { L(n - 1); } }
 
 // Prove it for all, one arbitrary case at a time
 forall i | 0 &lt;= i &lt; n ensures P(i) { ... }</code></pre></figure>
-<h2 id="ch18-3">Types at a glance</h2>
+<h2 id="ch18-4">Types at a glance</h2>
 <div class="tw"><table class="stack">
 <thead>
 <tr>
@@ -4489,7 +4626,7 @@ forall i | 0 &lt;= i &lt; n ensures P(i) { ... }</code></pre></figure>
 </tbody>
 </table></div>
 <p>Everything above <code>array</code> is a value and never changes. Arrays and objects live in memory, and need <code>modifies</code> and <code>reads</code>.</p>
-<h2 id="ch18-4">Method or function?</h2>
+<h2 id="ch18-5">Method or function?</h2>
 <div class="tw"><table class="stack">
 <thead>
 <tr>
@@ -4527,7 +4664,7 @@ forall i | 0 &lt;= i &lt; n ensures P(i) { ... }</code></pre></figure>
 </tbody>
 </table></div>
 <p>An <code>opaque</code> function, or one that a module only <code>provides</code>, hides its body like a method.</p>
-<h2 id="ch18-5">Function types</h2>
+<h2 id="ch18-6">Function types</h2>
 <div class="tw"><table class="">
 <thead>
 <tr>
@@ -4550,7 +4687,7 @@ forall i | 0 &lt;= i &lt; n ensures P(i) { ... }</code></pre></figure>
 </tr>
 </tbody>
 </table></div>
-<h2 id="ch18-6">Prove it or test it?</h2>
+<h2 id="ch18-7">Prove it or test it?</h2>
 <div class="tw"><table class="">
 <thead>
 <tr>
@@ -4574,7 +4711,7 @@ forall i | 0 &lt;= i &lt; n ensures P(i) { ... }</code></pre></figure>
 </tbody>
 </table></div>
 <p><code>assert</code> is checked before the program runs. <code>expect</code> is checked while it runs.</p>
-<h2 id="ch18-7">When you are stuck</h2>
+<h2 id="ch18-8">When you are stuck</h2>
 <ol>
 <li>Is it true? Try small values by hand.</li>
 <li>Which part does Dafny not know? Move an <code>assert</code> upwards until it turns green.</li>
@@ -4583,7 +4720,7 @@ forall i | 0 &lt;= i &lt; n ensures P(i) { ... }</code></pre></figure>
 <li>Is it recursive? Write a lemma, and call it on the smaller case.</li>
 <li>Is it about sequences? Assert how the pieces fit together.</li>
 </ol>
-<h2 id="ch18-8">Where to go next</h2>
+<h2 id="ch18-9">Where to go next</h2>
 <ul>
 <li><a href="https://dafny.org/latest/DafnyRef/DafnyRef">The Dafny reference manual</a> covers every detail of the language.</li>
 <li><a href="https://dafny.org/latest/toc">The guides and tutorials on dafny.org</a> go deeper into sets, sequences, lemmas and termination.</li>

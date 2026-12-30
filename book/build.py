@@ -95,12 +95,16 @@ def macro(l):
 def md(s): return markdown.markdown(s,extensions=['tables','fenced_code','sane_lists'])
 def inl(s): return re.sub(r'^<p>|</p>$','',md(s))
 W=json.load(open('book/widgets.json'))
+def say(t):
+    rows=[l.split(' ~~ ',1) for l in t.strip().split('\n')]
+    return '<aside class="say"><h3>Read it aloud</h3><dl>'+''.join(f'<dt><code>{esc(c)}</code></dt><dd>{inl(w)}</dd>' for c,w in rows)+'</dl></aside>'
 def chapter(path):
     s=open(path).read();h,s=s.split('\n',1)
     num,title,lead=[x.strip() for x in h[2:].split('|')]
     B={}
     def put(x): k=f'QQBLOCK{len(B)}QQ';B[k]=x;return '\n\n'+k+'\n\n'
     s=re.sub(r'(?ms)^:::(tip|warn) (.*?)\n(.*?)^:::$',lambda m:put(f'<aside class="{m[1]}"><h3>{inl(m[2])}</h3>{md(m[3])}</aside>'),s)
+    s=re.sub(r'(?ms)^:::say\n(.*?)^:::$',lambda m:put(say(m[1])),s)
     s=re.sub(r'(?m)^@@.*$',lambda m:put(macro(m[0])),s)
     h=md(s)
     for k,v in B.items(): h=h.replace(f'<p>{k}</p>',v)

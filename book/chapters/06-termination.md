@@ -10,6 +10,11 @@ You name that value with `decreases`:
 
 @@code term
 
+:::say
+decreases n ~~ On every trip, `n` gets smaller, and it never goes below 0.
+decreases b ~~ Every time it calls itself, `b` gets smaller.
+:::
+
 Most of the time you can leave it out. Dafny guesses, and it's good at simple cases such as `while i < n`. You need to write it when the guess fails.
 
 ## When the guess fails
@@ -36,13 +41,15 @@ The last row handles strange cases such as Ackermann's function. The second argu
 
 @@code ackermann
 
+Read `decreases m, n` as "`m` gets smaller, or `m` stays the same and `n` gets smaller".
+
 ## When nobody knows
 
 Does this loop always finish? It is a famous open problem, and Dafny won't solve it for you. You can say openly that you make no promise:
 
 @@code collatz
 
-`decreases *` spreads. Any method that calls this one must carry it as well, so the uncertainty stays visible.
+Read `decreases *` as "I don't promise that this ends". It spreads. Any method that calls this one must carry it as well, so the uncertainty stays visible.
 
 This way out exists for **methods only**. A function has to finish, with no exceptions:
 

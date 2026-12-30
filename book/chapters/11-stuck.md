@@ -20,7 +20,7 @@ Think of `assert` as a print statement for proofs.
 2. Move the `assert` up, one statement at a time. Adjust it for each line you pass.
 3. The place where it turns from red to green is where the knowledge goes missing. That is the step to explain.
 
-To find out whether a missing fact would solve your problem, write `assume` in front of it for a moment. If everything turns green, prove that fact. If not, look somewhere else.
+To find out whether a missing fact would solve your problem, write `assume` in front of it for a moment. Read `assume P;` as "pretend for a moment that `P` is true". If everything turns green, prove that fact. If not, look somewhere else.
 
 @@err bad_assume | Dafny won't let you forget. Leftover `assume` lines produce a warning, and `dafny run` and `dafny build` stop there.
 
@@ -44,6 +44,11 @@ assert s[..|s|] == s;                   // all of it is all of it
 `assert ... by` keeps the details of a small proof away from everything else. A `forall` statement proves something for one arbitrary item, and then you have it for all of them.
 
 @@code tools
+
+:::say
+assert a * b >= a by { ... } ~~ `a` times `b` is at least `a`, and here is why.
+forall i | 0 <= i < |s| ensures s[i] * 2 > s[i] { ... } ~~ Take any valid position `i`. Here is why twice `s[i]` is more than `s[i]`.
+:::
 
 ## Why Dafny sometimes misses an obvious "forall"
 

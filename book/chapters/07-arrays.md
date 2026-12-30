@@ -40,6 +40,12 @@ Dafny handles this by asking you to be open about it.
 
 @@code swap
 
+:::say
+modifies a ~~ This method may change what is in `a`.
+ensures a[i] == old(a[j]) ~~ Afterwards, slot `i` holds what slot `j` held at the start.
+ensures forall k :: 0 <= k < a.Length && k != i && k != j ==> a[k] == old(a[k]) ~~ Every other slot `k` still holds what it held at the start.
+:::
+
 The third `ensures` matters as much as the first two. Without it, a caller would have to assume that `Swap` might have scribbled over everything else.
 
 @@fn fn_swap | A function can't modify anything, so it returns a new sequence. There is no `modifies`, no `old`, and no need to say what stayed the same, because callers can see it. The price is a copy each time, while `Swap` changes the array where it is.

@@ -21,6 +21,13 @@ You can store functions, pass them and return them. Dafny has three kinds of arr
 
 @@out fp_arrows
 
+:::say
+x => x * 2 ~~ The function that takes `x` and gives `x` times 2.
+A -> B ~~ A function from `A` to `B` that works for every `A`.
+int --> int ~~ A function from `int` to `int` that may not accept every `int`.
+x requires x != 0 => 100 / x ~~ The function that takes any `x` except 0 and gives 100 divided by `x`.
+:::
+
 In `Compose` and `Add`, a function returns another function. `ApplyAll` accepts one that isn't defined everywhere, and its `requires` makes sure that it's never given a zero.
 
 @@quiz q_partialfn|no|`int -> int` promises an answer for every integer, and this function has none for 0. Write `x requires x != 0 => 100 / x` and give it the type `int --> int`.

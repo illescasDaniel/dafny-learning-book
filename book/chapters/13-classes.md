@@ -26,7 +26,14 @@ Here is a stack that grows when it's full. It is longer than anything so far, bu
 
 @@code stack
 
-The caller in `Main` never sees the array, and never finds out that it was replaced by a bigger one. `fresh(Repr - old(Repr))` says that any object the stack has taken on is brand new, so it can't be one of yours.
+The caller in `Main` never sees the array, and never finds out that it was replaced by a bigger one. Two lines in it need a translation:
+
+:::say
+contents == old(contents) + [x] ~~ The contents are what they were at the start, with `x` added at the end.
+fresh(Repr - old(Repr)) ~~ Everything in `Repr` that wasn't there at the start was created by this method.
+:::
+
+So any object that the stack has taken on is brand new, and can't be one of yours.
 
 :::tip Do I always need this?
 No. Prefer datatypes and functions, which need no `Valid()`, no `Repr` and no `modifies`. Use classes when you want things to change in place, for speed or because of how the rest of your system is built.

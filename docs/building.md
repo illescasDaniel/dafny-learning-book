@@ -28,7 +28,7 @@ A chapter is Markdown. Its first line has the form `# number | title | one-line 
 
 A name is a file name without its folder and without `.dfy`, so every example needs a name of its own. `name#part` shows only the lines between `//@begin part` and `//@end` in that file.
 
-Blocks that start with `:::tip Title` or `:::warn Title` and end with `:::` become coloured boxes.
+Blocks that start with `:::tip Title` or `:::warn Title` and end with `:::` become coloured boxes. A block from `:::say` to `:::` becomes a "Read it aloud" box. Each of its lines has the form `code ~~ how to say it`.
 
 ## Other files
 

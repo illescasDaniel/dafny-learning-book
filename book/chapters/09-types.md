@@ -50,6 +50,13 @@ A datatype can do more than a record. It can list several forms that a value can
 
 `Rect?` with a question mark asks "is it this case?". `door.(width := 1.2)` makes a copy with one field changed.
 
+:::say
+datatype Shape = Circle(radius: real) | Rect(width: real, height: real) | Dot ~~ A `Shape` is a `Circle` with a radius, or a `Rect` with a width and a height, or a `Dot`.
+case Rect(w, h) => w * h ~~ If it's a `Rect`, call its two parts `w` and `h`. The answer is `w` times `h`.
+door.Rect? ~~ Is `door` a `Rect`?
+door.(width := 1.2) ~~ `door`, but with a width of 1.2.
+:::
+
 `match` has to cover every case. If you add a new shape next year, Dafny shows you each place that needs attention:
 
 @@err bad_match | The day someone adds `Amber`, this function is rejected until it says what to do.
@@ -76,6 +83,8 @@ Take an existing type and add a rule. Dafny then checks the rule at every assign
 
 - `type` makes a **subset type**. A `Percent` is still an `int` and mixes freely with other ints.
 - `newtype` makes a **separate type**. You have to convert it with `as`, and the compiler can store it in a small machine integer.
+
+Read `type Percent = x: int | 0 <= x <= 100` as "a `Percent` is an integer `x` such that `x` is from 0 to 100".
 
 `nat` is itself a subset type: `x: int | 0 <= x`.
 

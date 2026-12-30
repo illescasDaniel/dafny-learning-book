@@ -11,6 +11,11 @@ Each side has one job and gets one benefit:
 | The method's author | every `ensures` | every `requires` |
 | The method's caller | every `requires` | every `ensures` |
 
+:::say
+requires count > 0 ~~ You may only call this if `count` is above 0.
+ensures y == x + x ~~ When it finishes, `y` equals `x` plus `x`. Promised.
+:::
+
 ## Breaking the caller's side
 
 `Average` divides by `count`, so it demands a positive one. This caller passes the length of a list, and forgets that a list can be empty:
@@ -65,7 +70,13 @@ To make promises about whole collections, you need two words from logic: `forall
 
 A `predicate` is a function that answers yes or no.
 
-Read `forall i :: 0 <= i < |s| ==> s[i] > 0` aloud as "for every `i`, if `i` is a valid position in `s`, then the element there is positive". The arrow `==>` means "implies". `|s|` is the length of `s`.
+:::say
+forall i :: 0 <= i < |s| ==> s[i] > 0 ~~ For every `i`: if `i` is a valid position in `s`, then the element there is positive.
+exists i :: 0 <= i < |s| && s[i] == x ~~ There is an `i` such that `i` is a valid position in `s` and the element there is `x`.
+forall i, j :: 0 <= i < j < |s| ==> s[i] <= s[j] ~~ For every two positions, the element at the earlier one is at most the element at the later one.
+:::
+
+`|s|` is the length of `s`, and the double colon `::` is just the pause after "for every `i`" or "there is an `i`". The arrow `==>` means "implies", or "if ... then ...".
 
 | Symbol | Meaning |
 |---|---|
@@ -106,6 +117,11 @@ Here is a rule that sounds right: "if we say yes, the person is at least 18". On
 It never says yes, so it never breaks the promise. You also wanted "and if they are at least 18, we say yes". That's the second direction, and `<==>` covers both at once:
 
 @@fix bad_vote|good_vote
+
+:::say
+ok ==> age >= 18 ~~ If `ok`, then `age` is at least 18.
+ok <==> age >= 18 ~~ `ok` exactly when `age` is at least 18.
+:::
 
 :::tip Which one do I want?
 Use `==>` when you only care about one situation, as in "**if** the item was found, its position is valid". Use `<==>` when the answer has to be right both ways, as in "we refuse **exactly when** there isn't enough money".

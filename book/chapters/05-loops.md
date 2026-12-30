@@ -8,6 +8,11 @@ This loop adds the numbers from 1 to `n`. The promise is that `total` ends up as
 
 @@code sumto
 
+:::say
+invariant 0 <= i <= n ~~ Every time we are at the top of the loop, `i` is between 0 and `n`.
+invariant total == Sum(i) ~~ Every time we are at the top of the loop, `total` is the sum of the numbers from 1 to `i`.
+:::
+
 Step through it with `n = 6`. The staircase is `Sum(i)`, the maths. The bar underneath is `total`, the variable. The invariant says that they always match.
 
 @@widget sum

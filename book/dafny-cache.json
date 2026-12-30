@@ -965,6 +965,6 @@
 "verifywitness": {
 "out": "Dafny program verifier finished with 1 verified, 0 errors",
 "rc": 0,
-"src": "ghost predicate Divides(d: int, n: int) {\n  exists k: int :: n == k * d\n}\n\nlemma DividesSum(d: int, a: int, b: int)\n  requires Divides(d, a) && Divides(d, b)\n  ensures Divides(d, a + b)\n{\n  var j: int :| a == j * d;    // unpack: name the hidden number\n  var k: int :| b == k * d;\n  assert a + b == (j + k) * d; // repack: offer a new witness\n}\n"
+"src": "ghost predicate Divides(d: int, n: int) {\n  exists k: int :: n == k * d\n}\n\nlemma DividesSum(d: int, a: int, b: int)\n  requires Divides(d, a) && Divides(d, b)\n  ensures Divides(d, a + b)\n{\n  var j: int :| a == j * d;     // let j be a number such that a == j * d\n  var k: int :| b == k * d;     // let k be a number such that b == k * d\n  assert a + b == (j + k) * d;  // so j + k is the number we need\n}\n"
 }
 }
