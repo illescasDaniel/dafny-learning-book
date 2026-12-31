@@ -54,6 +54,11 @@
 "rc": 0,
 "src": "function Both<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) && q(x)\n}\n\nfunction Either<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) || q(x)\n}\n\nfunction Not<A>(p: A -> bool): A -> bool {\n  x => !p(x)\n}\n\nfunction Keep<A>(p: A -> bool, xs: seq<A>): seq<A> {\n  if |xs| == 0 then []\n  else if p(xs[0]) then [xs[0]] + Keep(p, xs[1..])\n  else Keep(p, xs[1..])\n}\n\n// Two filters in a row equal one combined filter\nlemma KeepTwice<A>(p: A -> bool, q: A -> bool, xs: seq<A>)\n  ensures Keep(p, Keep(q, xs))\n       == Keep(Both(p, q), xs)\n{\n  if |xs| > 0 {\n    KeepTwice(p, q, xs[1..]);\n    if q(xs[0]) {\n      var rest := Keep(q, xs[1..]);\n      assert ([xs[0]] + rest)[1..] == rest;\n    }\n  }\n}\n\nmethod Main() {\n  var even := x => x % 2 == 0;\n  var big := x => x > 10;\n  var nums := [4, 11, 12, 7, 20];\n  print Keep(Both(even, big), nums), \"\\n\";\n  print Keep(Either(Not(even), big), nums), \"\\n\";\n}\n"
 },
+"runfp_readsarrow": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors\n99",
+"rc": 0,
+"src": "function Call(f: int ~> int, x: int): int\n  requires f.requires(x)    // f accepts x\n  reads f.reads(x)          // we look at whatever f looks at\n{\n  f(x)\n}\n\nmethod Main() {\n  var prices := new int[] [10, 20, 30];\n\n  // Its answer depends on what is in the array right now\n  var priceOf: int ~> int :=\n    i requires 0 <= i < prices.Length reads prices => prices[i];\n\n  assert Call(priceOf, 1) == 20;\n  prices[1] := 99;\n  assert Call(priceOf, 1) == 99;    // same function, same input, new answer\n  print Call(priceOf, 1), \"\\n\";\n}\n"
+},
 "runfp_set": {
 "out": "Dafny program verifier finished with 5 verified, 0 errors\nfalse true",
 "rc": 0,
@@ -212,6 +217,11 @@
 "rc": 2,
 "src": "method Risky(x: int) {\n  assume x > 0;\n  assert x >= 1;\n}\n"
 },
+"verifybad_callzero": {
+"out": "callzero.dfy(9,12): Error: function precondition could not be proved\ncallzero.dfy(2,21): Related location: this proposition could not be proved\nDafny program verifier finished with 1 verified, 1 error",
+"rc": 4,
+"src": "function Call(f: int --> int, x: int): int\n  requires f.requires(x)\n{\n  f(x)\n}\n\nmethod Main() {\n  var invert := x requires x != 0 => 100 / x;\n  print Call(invert, 0), \"\\n\";\n}\n"
+},
 "verifybad_hidden": {
 "out": "hidden.dfy(7,2): Error: assertion might not hold\nDafny program verifier finished with 0 verified, 1 error",
 "rc": 4,
@@ -251,6 +261,11 @@
 "out": "modifies.dfy(4,3): Error: assignment might update an array element not in the enclosing context's modifies clause\nDafny program verifier finished with 1 verified, 1 error",
 "rc": 4,
 "src": "method Zero(a: array<int>)\n  requires a.Length > 0\n{\n  a[0] := 0;\n}\n"
+},
+"verifybad_norequires": {
+"out": "norequires.dfy(3,2): Error: function precondition could not be proved\nDafny program verifier finished with 0 verified, 1 error",
+"rc": 4,
+"src": "function Call(f: int --> int, x: int): int\n{\n  f(x)\n}\n"
 },
 "verifybad_opaque": {
 "out": "opaque.dfy(8,2): Error: assertion might not hold\nDafny program verifier finished with 1 verified, 1 error",
@@ -541,6 +556,16 @@
 "out": "Dafny program verifier finished with 3 verified, 0 errors",
 "rc": 0,
 "src": "function Both<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) && q(x)\n}\n\nfunction Either<A>(p: A -> bool, q: A -> bool): A -> bool {\n  x => p(x) || q(x)\n}\n\nfunction Not<A>(p: A -> bool): A -> bool {\n  x => !p(x)\n}\n\nfunction Keep<A>(p: A -> bool, xs: seq<A>): seq<A> {\n  if |xs| == 0 then []\n  else if p(xs[0]) then [xs[0]] + Keep(p, xs[1..])\n  else Keep(p, xs[1..])\n}\n\n// Two filters in a row equal one combined filter\nlemma KeepTwice<A>(p: A -> bool, q: A -> bool, xs: seq<A>)\n  ensures Keep(p, Keep(q, xs))\n       == Keep(Both(p, q), xs)\n{\n  if |xs| > 0 {\n    KeepTwice(p, q, xs[1..]);\n    if q(xs[0]) {\n      var rest := Keep(q, xs[1..]);\n      assert ([xs[0]] + rest)[1..] == rest;\n    }\n  }\n}\n\nmethod Main() {\n  var even := x => x % 2 == 0;\n  var big := x => x > 10;\n  var nums := [4, 11, 12, 7, 20];\n  print Keep(Both(even, big), nums), \"\\n\";\n  print Keep(Either(Not(even), big), nums), \"\\n\";\n}\n"
+},
+"verifyfp_readsarrow": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "function Call(f: int ~> int, x: int): int\n  requires f.requires(x)    // f accepts x\n  reads f.reads(x)          // we look at whatever f looks at\n{\n  f(x)\n}\n\nmethod Main() {\n  var prices := new int[] [10, 20, 30];\n\n  // Its answer depends on what is in the array right now\n  var priceOf: int ~> int :=\n    i requires 0 <= i < prices.Length reads prices => prices[i];\n\n  assert Call(priceOf, 1) == 20;\n  prices[1] := 99;\n  assert Call(priceOf, 1) == 99;    // same function, same input, new answer\n  print Call(priceOf, 1), \"\\n\";\n}\n"
+},
+"verifyfp_requires": {
+"out": "Dafny program verifier finished with 2 verified, 0 errors",
+"rc": 0,
+"src": "// Works for any f and x, as long as f accepts x\nfunction Call(f: int --> int, x: int): int\n  requires f.requires(x)\n{\n  f(x)\n}\n\nmethod Main() {\n  var invert := x requires x != 0 => 100 / x;\n\n  assert invert.requires(5);    // 5 != 0, so invert accepts it\n  print Call(invert, 5), \"\\n\";\n}\n"
 },
 "verifyfp_set": {
 "out": "Dafny program verifier finished with 5 verified, 0 errors",

@@ -12,9 +12,14 @@ What was checked, how, and what was not.
 | What it covers | the 156 examples in [`src/`](../src/) that the book shows, as they stood in commit `f866acd` (since then, only comments in `witness.dfy` have changed, and it was checked again) |
 | Result | 125 verified as the book says, and 31 were rejected as the book says |
 
-One example was added later, `src/03-contracts/taken_from.dfy`. It was checked with the same Dafny version on 2026-12-29 and verified, which makes 157 examples in total, 126 of them verified. The reviews below did not cover the text about it, or the "Read it aloud" boxes and the longer explanation of `:|` in chapter 10, which were added on 2026-12-30.
+Five examples were added later, and each was checked with the same Dafny version on the day it was added:
 
-The 31 rejected examples are wrong on purpose. They are the `bad_` files and some of the `q_` quiz files, and the book shows Dafny's real message for each. The build also runs every example whose output the book prints, and compares nothing by hand: the output in the book is what Dafny produced.
+- 2026-12-29: `src/03-contracts/taken_from.dfy`
+- 2026-12-31: `fp_requires.dfy`, `fp_readsarrow.dfy`, `bad_norequires.dfy` and `bad_callzero.dfy` in `src/12-functional/`
+
+That makes 161 examples, of which 128 verify and 33 are rejected on purpose. The reviews below did not cover the text about them, or the "Read it aloud" boxes and the longer explanation of `:|` in chapter 10, which were added on 2026-12-30.
+
+The rejected examples are wrong on purpose. They are the `bad_` files and some of the `q_` quiz files, and the book shows Dafny's real message for each. The build also runs every example whose output the book prints, and compares nothing by hand: the output in the book is what Dafny produced.
 
 Saved results are in [`book/dafny-cache.json`](../book/dafny-cache.json). A normal build reuses them for files that have not changed.
 

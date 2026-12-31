@@ -30,6 +30,50 @@ x requires x != 0 => 100 / x ~~ The function that takes any `x` except 0 and giv
 
 In `Compose` and `Add`, a function returns another function. `ApplyAll` accepts one that isn't defined everywhere, and its `requires` makes sure that it's never given a zero.
 
+### What is `f.requires(x)`?
+
+Every function value carries its own precondition around with it, and `f.requires` is how you ask for it. `f.requires(x)` is true when `f` accepts `x`.
+
+You need it because, inside `Call`, nobody knows which function `f` will be. It might refuse some inputs, so Dafny won't let you just call it:
+
+@@fix bad_norequires|fp_requires
+
+`requires f.requires(x)` passes the question on to the caller, who does know. In `Main`, `f` is `invert` and `x` is 5. The precondition of `invert` is `x != 0`, so Dafny checks `5 != 0`, and all is well. With 0, it stops you:
+
+@@err bad_callzero | The precondition of `invert` turns up as the precondition of `Call`.
+
+:::say
+requires f.requires(x) ~~ You may only call this if `f` accepts `x`.
+requires forall x :: x in xs ==> f.requires(x) ~~ You may only call this if `f` accepts every element of `xs`.
+:::
+
+`f.requires` is there for contracts and proofs. A running program can't ask it: `if f.requires(x) { ... }` around ordinary code is rejected.
+
+### Functions that look at memory: `~>`
+
+The third arrow is for functions whose answer also depends on an array or an object. Here, `priceOf` looks up a price in an array that can change:
+
+@@code fp_readsarrow
+
+@@out fp_readsarrow
+
+The same function with the same input gives 20 first and 99 later. That's why `priceOf` has to admit that it `reads prices`, and why its type is `int ~> int`.
+
+`f.reads(x)` is the partner of `f.requires(x)`: it stands for whatever `f` looks at when you give it `x`. `Call` passes both on to its caller.
+
+:::say
+int ~> int ~~ A function from `int` to `int` that may refuse some inputs, and may look at memory that can change.
+reads f.reads(x) ~~ This function looks at whatever `f` looks at for `x`.
+:::
+
+| Arrow | May refuse inputs | May look at memory | When you call it, you need |
+|---|---|---|---|
+| `A -> B` | no | no | nothing |
+| `A --> B` | yes | no | `f.requires(x)` |
+| `A ~> B` | yes | yes | `f.requires(x)`, and `reads f.reads(x)` inside a function |
+
+Most of the time you'll want `->`. The other two are for helpers that should accept more kinds of functions.
+
 @@quiz q_partialfn|no|`int -> int` promises an answer for every integer, and this function has none for 0. Write `x requires x != 0 => 100 / x` and give it the type `int --> int`.
 
 ## Map, filter, fold
